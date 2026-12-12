@@ -1,4 +1,4 @@
---!strict
+--!nonstrict
 -- Client controller: locks the game to a 2D plane, runs the side-view camera,
 -- handles aim/shoot/block/double-jump input, and draws the HUD + upgrade cards.
 
@@ -6,33 +6,61 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
+local CollectionService = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local remotes = ReplicatedStorage:WaitForChild("Remotes")
-local gameEvent = remotes:WaitForChild("GameEvent") :: RemoteEvent
-local playerAction = remotes:WaitForChild("PlayerAction") :: RemoteEvent
+local gameEvent = remotes:WaitForChild("GameEvent")
+local playerAction = remotes:WaitForChild("PlayerAction")
 
 local camera = workspace.CurrentCamera
 
 -- Stats the server syncs down so input can behave correctly.
 local myStats = { jumps = 1, fireRate = 1.6, blockCooldown = 4 }
 
--- ============================================================ 2D plane lock + facing
-
-local aimPoint = Vector3.new(10, 5, 0)
-
-local function getRoot(): BasePart?
+local function getRoot()
 	local char = player.Character
-	return char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return char and char:FindFirstChild("HumanoidRootPart")
 end
 
+local function getHumanoid()
+	local char = player.Character
+	return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+-- ============================================================ Aiming (mouse or touch)
+
+local aimPoint = Vector3.new(10, 5, 0)
+local touchPos = nil -- screen position of the finger that is aiming, if any
+
+local function updateAim()
+	local ray
+	if touchPos then
+		ray = camera:ScreenPointToRay(touchPos.X, touchPos.Y)
+	elseif UserInputService.MouseEnabled then
+		local m = UserInputService:GetMouseLocation()
+		ray = camera:ViewportPointToRay(m.X, m.Y)
+	else
+		return
+	end
+	if math.abs(ray.Direction.Z) > 1e-4 then
+		local t = -ray.Origin.Z / ray.Direction.Z
+		if t > 0 then
+			aimPoint = ray.Origin + ray.Direction * t
+		end
+	end
+end
+
+-- ============================================================ 2D plane lock + facing
+
+-- Pin the character to the Z=0 plane.
 RunService.Heartbeat:Connect(function()
 	local root = getRoot()
 	if not root then
 		return
 	end
-	-- Pin the character to the Z=0 plane.
 	local p = root.Position
 	if math.abs(p.Z) > 0.01 then
 		root.CFrame -= Vector3.new(0, 0, p.Z)
@@ -43,18 +71,17 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
--- Face toward the mouse (left/right only).
+-- Face toward the aim point (left/right only). Rotating -90 deg about Y makes the
+-- character's front (-Z) point along +X.
 RunService.RenderStepped:Connect(function()
-	local char = player.Character
 	local root = getRoot()
-	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+	local humanoid = getHumanoid()
 	if not root or not humanoid or humanoid.Health <= 0 then
 		return
 	end
 	humanoid.AutoRotate = false
 	local facing = (aimPoint.X >= root.Position.X) and 1 or -1
-	local pos = root.Position
-	root.CFrame = CFrame.new(pos) * CFrame.Angles(0, math.rad(90) * facing, 0)
+	root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, -math.rad(90) * facing, 0)
 end)
 
 -- ============================================================ Camera
@@ -67,15 +94,15 @@ local camDist = 70
 RunService.RenderStepped:Connect(function(dt)
 	camera = workspace.CurrentCamera or camera
 	camera.CameraType = Enum.CameraType.Scriptable
+	updateAim()
 
-	-- Frame every live fighter; fall back to the map center.
+	-- Frame every live fighter (players and the practice bot); fall back to the map center.
 	local points = {}
-	for _, plr in Players:GetPlayers() do
-		local char = plr.Character
-		local root = char and char:FindFirstChild("HumanoidRootPart")
-		local hum = char and char:FindFirstChildOfClass("Humanoid")
-		if root and hum and hum.Health > 0 then
-			table.insert(points, (root :: BasePart).Position)
+	for _, char in CollectionService:GetTagged("Fighter") do
+		local root = char:FindFirstChild("HumanoidRootPart")
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if root and hum and hum.Health > 0 and root.Position.Y > -30 then
+			table.insert(points, root.Position)
 		end
 	end
 
@@ -96,19 +123,6 @@ RunService.RenderStepped:Connect(function(dt)
 	camera.CFrame = CFrame.lookAt(Vector3.new(camTarget.X, camTarget.Y, camDist), camTarget)
 end)
 
--- Mouse position -> world point on the Z=0 plane.
-local function updateAim()
-	local mouse = UserInputService:GetMouseLocation()
-	local ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
-	if math.abs(ray.Direction.Z) > 1e-4 then
-		local t = -ray.Origin.Z / ray.Direction.Z
-		if t > 0 then
-			aimPoint = ray.Origin + ray.Direction * t
-		end
-	end
-end
-RunService.RenderStepped:Connect(updateAim)
-
 -- ============================================================ HUD
 
 local gui = Instance.new("ScreenGui")
@@ -117,14 +131,14 @@ gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local function mkLabel(parent: Instance, props: { [string]: any }): TextLabel
+local function mkLabel(parent, props)
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.Font = Enum.Font.GothamBold
 	l.TextColor3 = Color3.new(1, 1, 1)
 	l.TextStrokeTransparency = 0.5
 	for k, v in props do
-		(l :: any)[k] = v
+		l[k] = v
 	end
 	l.Parent = parent
 	return l
@@ -137,6 +151,29 @@ local scoreLabel = mkLabel(gui, {
 	AnchorPoint = Vector2.new(0.5, 0),
 	Size = UDim2.new(0.8, 0, 0, 34),
 	TextSize = 26,
+	Text = "",
+})
+
+-- Each fighter's picked upgrades, listed down their side of the screen.
+local leftPicks = mkLabel(gui, {
+	Name = "LeftPicks",
+	Position = UDim2.new(0, 16, 0, 60),
+	Size = UDim2.new(0.28, 0, 0.5, 0),
+	TextSize = 14,
+	Font = Enum.Font.Gotham,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	Text = "",
+})
+local rightPicks = mkLabel(gui, {
+	Name = "RightPicks",
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -16, 0, 60),
+	Size = UDim2.new(0.28, 0, 0.5, 0),
+	TextSize = 14,
+	Font = Enum.Font.Gotham,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	TextYAlignment = Enum.TextYAlignment.Top,
 	Text = "",
 })
 
@@ -172,7 +209,7 @@ local reloadLabel = mkLabel(gui, {
 	Text = "",
 })
 
-local function drawAmmo(current: number, max: number, reloading: boolean)
+local function drawAmmo(current, max, reloading)
 	for _, c in ammoFrame:GetChildren() do
 		if c:IsA("Frame") then
 			c:Destroy()
@@ -232,8 +269,8 @@ local hpText = mkLabel(hpBack, {
 	Text = "",
 })
 
-local function watchHealth(char: Model)
-	local humanoid = char:WaitForChild("Humanoid") :: Humanoid
+local function watchHealth(char)
+	local humanoid = char:WaitForChild("Humanoid")
 	local function update()
 		local frac = math.clamp(humanoid.Health / math.max(humanoid.MaxHealth, 1), 0, 1)
 		hpBar.Size = UDim2.fromScale(frac, 1)
@@ -243,38 +280,41 @@ local function watchHealth(char: Model)
 	update()
 end
 if player.Character then
-	watchHealth(player.Character)
+	task.spawn(watchHealth, player.Character)
 end
 player.CharacterAdded:Connect(watchHealth)
 
 -- Controls hint.
+local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 mkLabel(gui, {
 	Position = UDim2.new(1, -12, 1, -12),
 	AnchorPoint = Vector2.new(1, 1),
-	Size = UDim2.new(0, 380, 0, 16),
+	Size = UDim2.new(0, 460, 0, 16),
 	TextSize = 13,
 	TextXAlignment = Enum.TextXAlignment.Right,
 	TextTransparency = 0.35,
-	Text = "A/D move · Space jump · Click shoot · F / Right-click block",
+	Text = touch and "Stick move · Jump button · Touch to aim & shoot · BLOCK button"
+		or "A/D move · W/Space jump · Click shoot · F / Right-click block",
 })
 
 -- Message helper with auto-clear.
 local messageToken = 0
-local function showMessage(text: string, duration: number?)
+local function showMessage(text, duration)
 	messageToken += 1
 	local token = messageToken
 	messageLabel.Text = text
 	messageLabel.TextTransparency = 0
+	messageLabel.TextStrokeTransparency = 0.5
 	task.delay(duration or 2, function()
 		if messageToken == token then
-			TweenService:Create(messageLabel, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+			TweenService:Create(messageLabel, TweenInfo.new(0.4), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 		end
 	end)
 end
 
 -- ============================================================ Upgrade card picker
 
-local overlay: Frame? = nil
+local overlay = nil
 
 local function clearOverlay()
 	if overlay then
@@ -283,7 +323,7 @@ local function clearOverlay()
 	end
 end
 
-local function showUpgradeCards(cards: { { id: string, name: string, desc: string } }, pickTime: number)
+local function showUpgradeCards(cards, pickTime)
 	clearOverlay()
 	local frame = Instance.new("Frame")
 	frame.Size = UDim2.fromScale(1, 1)
@@ -304,7 +344,7 @@ local function showUpgradeCards(cards: { { id: string, name: string, desc: strin
 	row.BackgroundTransparency = 1
 	row.AnchorPoint = Vector2.new(0.5, 0.5)
 	row.Position = UDim2.fromScale(0.5, 0.52)
-	row.Size = UDim2.new(0.9, 0, 0.45, 0)
+	row.Size = UDim2.new(0.95, 0, 0.5, 0)
 	row.Parent = frame
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal
@@ -321,6 +361,10 @@ local function showUpgradeCards(cards: { { id: string, name: string, desc: strin
 		btn.Text = ""
 		btn.AutoButtonColor = true
 		btn.Parent = row
+		local constraint = Instance.new("UISizeConstraint") -- shrink on phones
+		constraint.MaxSize = Vector2.new(220, 300)
+		constraint.MinSize = Vector2.new(110, 150)
+		constraint.Parent = btn
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 14)
 		corner.Parent = btn
@@ -330,18 +374,18 @@ local function showUpgradeCards(cards: { { id: string, name: string, desc: strin
 		stroke.Parent = btn
 
 		mkLabel(btn, {
-			Position = UDim2.new(0.5, 0, 0, 20),
+			Position = UDim2.new(0.5, 0, 0, 14),
 			AnchorPoint = Vector2.new(0.5, 0),
-			Size = UDim2.new(0.9, 0, 0, 60),
-			TextSize = 24,
+			Size = UDim2.new(0.9, 0, 0.25, 0),
+			TextScaled = true,
 			TextWrapped = true,
 			Text = card.name,
 			TextColor3 = Color3.fromRGB(255, 196, 64),
 		})
 		mkLabel(btn, {
-			Position = UDim2.new(0.5, 0, 0, 100),
+			Position = UDim2.new(0.5, 0, 0.32, 0),
 			AnchorPoint = Vector2.new(0.5, 0),
-			Size = UDim2.new(0.85, 0, 0, 170),
+			Size = UDim2.new(0.85, 0, 0.62, 0),
 			TextSize = 17,
 			TextWrapped = true,
 			Font = Enum.Font.Gotham,
@@ -384,7 +428,7 @@ gameEvent.OnClientEvent:Connect(function(kind, ...)
 	elseif kind == "scores" then
 		local list, target = ...
 		if #list >= 2 then
-			local function side(entry): string
+			local function side(entry)
 				local pips = ""
 				for i = 1, target do
 					pips ..= (i <= entry.wins) and "●" or "○"
@@ -392,18 +436,32 @@ gameEvent.OnClientEvent:Connect(function(kind, ...)
 				return entry.name .. "  " .. pips
 			end
 			scoreLabel.Text = side(list[1]) .. "   ⚔   " .. side(list[2])
+			leftPicks.Text = #list[1].upgrades > 0 and table.concat(list[1].upgrades, "\n") or ""
+			rightPicks.Text = #list[2].upgrades > 0 and table.concat(list[2].upgrades, "\n") or ""
 		else
 			scoreLabel.Text = ""
+			leftPicks.Text = ""
+			rightPicks.Text = ""
 		end
 	elseif kind == "ammo" then
 		drawAmmo(...)
 	elseif kind == "stats" then
-		local stats = ...
-		myStats = stats
+		myStats = ...
 	elseif kind == "blockCD" then
 		local cd = ...
 		blockReadyAt = os.clock() + cd
 		blockTotal = cd
+	elseif kind == "knock" then
+		-- The server can't move a character this client owns, so it asks us to.
+		local v = ...
+		local root = getRoot()
+		local humanoid = getHumanoid()
+		if root and humanoid and humanoid.Health > 0 then
+			root.AssemblyLinearVelocity += Vector3.new(v.X, v.Y, 0)
+			if v.Y > 0 then
+				humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+			end
+		end
 	elseif kind == "offer" then
 		showUpgradeCards(...)
 	elseif kind == "offerClear" then
@@ -411,7 +469,7 @@ gameEvent.OnClientEvent:Connect(function(kind, ...)
 	end
 end)
 
--- ============================================================ Input: shoot, block, double jump
+-- ============================================================ Input: shoot, block
 
 local firing = false
 
@@ -426,6 +484,8 @@ task.spawn(function()
 	end
 end)
 
+local activeTouch = nil
+
 UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then
 		return
@@ -434,46 +494,109 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		firing = true
 	elseif input.UserInputType == Enum.UserInputType.MouseButton2 or input.KeyCode == Enum.KeyCode.F then
 		playerAction:FireServer("block")
+	elseif input.UserInputType == Enum.UserInputType.Touch and not activeTouch then
+		activeTouch = input
+		touchPos = Vector2.new(input.Position.X, input.Position.Y)
+		updateAim()
+		firing = true
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == activeTouch then
+		touchPos = Vector2.new(input.Position.X, input.Position.Y)
 	end
 end)
 
 UserInputService.InputEnded:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		firing = false
+	elseif input == activeTouch then
+		activeTouch = nil
+		touchPos = nil
+		firing = false
 	end
 end)
 
--- Extra jumps (Rocket Boots).
-local jumpsUsed = 0
-local lastAirJump = 0
+-- On-screen block button for touch devices.
+if UserInputService.TouchEnabled then
+	local btn = Instance.new("TextButton")
+	btn.Name = "BlockButton"
+	btn.AnchorPoint = Vector2.new(1, 1)
+	btn.Position = UDim2.new(1, -24, 1, -110)
+	btn.Size = UDim2.fromOffset(84, 84)
+	btn.BackgroundColor3 = Color3.fromRGB(60, 120, 190)
+	btn.BackgroundTransparency = 0.25
+	btn.Text = "BLOCK"
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 16
+	btn.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = btn
+	btn.Activated:Connect(function()
+		playerAction:FireServer("block")
+	end)
+end
 
-local function hookJumps(char: Model)
-	local humanoid = char:WaitForChild("Humanoid") :: Humanoid
-	jumpsUsed = 0
+-- ============================================================ Input: jumping
+
+local airJumpsUsed = 0
+local lastJumpAt = 0
+
+local function isGrounded(humanoid)
+	return humanoid.FloorMaterial ~= Enum.Material.Air
+end
+
+local function tryJump()
+	local humanoid = getHumanoid()
+	if not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	if isGrounded(humanoid) then
+		humanoid.Jump = true
+	elseif airJumpsUsed < myStats.jumps - 1 and os.clock() - lastJumpAt > 0.25 then
+		airJumpsUsed += 1
+		lastJumpAt = os.clock()
+		humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	end
+end
+
+-- Reset air jumps on landing; remember when we last left the ground.
+RunService.Heartbeat:Connect(function()
+	local humanoid = getHumanoid()
+	if humanoid and isGrounded(humanoid) then
+		airJumpsUsed = 0
+	end
+end)
+
+local function hookJumpTiming(char)
+	local humanoid = char:WaitForChild("Humanoid")
+	airJumpsUsed = 0
 	humanoid.StateChanged:Connect(function(_, new)
-		if new == Enum.HumanoidStateType.Landed or new == Enum.HumanoidStateType.Running then
-			jumpsUsed = 0
-		elseif new == Enum.HumanoidStateType.Jumping then
-			jumpsUsed = math.max(jumpsUsed, 1)
+		if new == Enum.HumanoidStateType.Jumping then
+			lastJumpAt = os.clock()
 		end
 	end)
 end
 if player.Character then
-	hookJumps(player.Character)
+	task.spawn(hookJumpTiming, player.Character)
 end
-player.CharacterAdded:Connect(hookJumps)
+player.CharacterAdded:Connect(hookJumpTiming)
 
+-- Space / the mobile jump button (the Humanoid handles the ground jump itself).
 UserInputService.JumpRequest:Connect(function()
-	local char = player.Character
-	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
-	if not humanoid or humanoid.Health <= 0 then
-		return
-	end
-	local state = humanoid:GetState()
-	local airborne = state == Enum.HumanoidStateType.Freefall
-	if airborne and jumpsUsed < myStats.jumps and os.clock() - lastAirJump > 0.25 then
-		lastAirJump = os.clock()
-		jumpsUsed += 1
-		humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	local humanoid = getHumanoid()
+	if humanoid and not isGrounded(humanoid) then
+		tryJump()
 	end
 end)
+
+-- W / Up would push the character out of the 2D plane, so they jump instead; S / Down do nothing.
+ContextActionService:BindActionAtPriority("Rounds2DKeys", function(_, state, input)
+	if state == Enum.UserInputState.Begin and (input.KeyCode == Enum.KeyCode.W or input.KeyCode == Enum.KeyCode.Up) then
+		tryJump()
+	end
+	return Enum.ContextActionResult.Sink
+end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.W, Enum.KeyCode.S, Enum.KeyCode.Up, Enum.KeyCode.Down)

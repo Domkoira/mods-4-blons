@@ -1,41 +1,19 @@
---!strict
+--!nonstrict
 -- Server-authoritative bullet simulation: raycast stepping, gravity, bounces,
 -- homing, explosions. Damage itself is applied by hooks provided by Main.
+-- "shooter" is a fighter: a Player or the practice bot.
 
 local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 
-type Stats = Config.Stats
-
-export type Hooks = {
-	-- Is this character's block window active right now?
-	isBlocking: (character: Model) -> boolean,
-	-- A bullet connected with a character (direct hit).
-	onCharacterHit: (shooter: Player, victimChar: Model, pos: Vector3, stats: Stats, velocity: Vector3) -> (),
-	-- A bullet died with an explosion radius (AoE damage lives in Main).
-	onExplode: (shooter: Player, pos: Vector3, stats: Stats) -> (),
-	-- Root part of the shooter's current enemy (for homing), or nil.
-	getEnemyRoot: (shooter: Player) -> BasePart?,
-}
-
-type Bullet = {
-	part: BasePart,
-	pos: Vector3,
-	vel: Vector3,
-	bouncesLeft: number,
-	shooter: Player,
-	stats: Stats,
-	born: number,
-}
-
 local MAX_LIFETIME = 6
 
 local Projectiles = {}
 
-local hooks: Hooks
-local active: { Bullet } = {}
+local hooks
+local active = {}
 local folder = Instance.new("Folder")
 folder.Name = "Projectiles"
 folder.Parent = workspace
@@ -50,12 +28,15 @@ local function poof(pos: Vector3, size: number, color: Color3)
 	p.Anchored = true
 	p.CanCollide = false
 	p.CanQuery = false
+	p.CanTouch = false
 	p.Transparency = 0.4
 	p.Parent = folder
 	Debris:AddItem(p, 0.15)
 end
 
-function Projectiles.init(h: Hooks)
+-- hooks: isBlocking(char), onCharacterHit(shooter, char, pos, stats, vel),
+--        onExplode(shooter, pos, stats), getEnemyRoot(shooter), getEnemyCharacter(shooter)
+function Projectiles.init(h)
 	hooks = h
 end
 
@@ -66,8 +47,18 @@ function Projectiles.clear()
 	table.clear(active)
 end
 
+-- True if an enemy bullet is within `radius` of `pos` (used by the bot to decide when to block).
+function Projectiles.incomingNear(pos: Vector3, radius: number, owner): boolean
+	for _, b in active do
+		if b.shooter ~= owner and (b.pos - pos).Magnitude <= radius then
+			return true
+		end
+	end
+	return false
+end
+
 -- Deletes bullets near a point that don't belong to `owner` (block clears bullets).
-function Projectiles.destroyNear(pos: Vector3, radius: number, owner: Player)
+function Projectiles.destroyNear(pos: Vector3, radius: number, owner)
 	for i = #active, 1, -1 do
 		local b = active[i]
 		if b.shooter ~= owner and (b.pos - pos).Magnitude <= radius then
@@ -78,7 +69,7 @@ function Projectiles.destroyNear(pos: Vector3, radius: number, owner: Player)
 	end
 end
 
-function Projectiles.fire(shooter: Player, stats: Stats, origin: Vector3, dir: Vector3)
+function Projectiles.fire(shooter, stats, origin: Vector3, dir: Vector3)
 	dir = Vector3.new(dir.X, dir.Y, 0)
 	if dir.Magnitude < 0.01 then
 		dir = Vector3.xAxis
@@ -115,7 +106,7 @@ function Projectiles.fire(shooter: Player, stats: Stats, origin: Vector3, dir: V
 	})
 end
 
-local function killBullet(i: number, b: Bullet, hitPos: Vector3)
+local function killBullet(i: number, b, hitPos: Vector3)
 	if b.stats.explosionRadius > 0 then
 		poof(hitPos, b.stats.explosionRadius * 2, Color3.fromRGB(255, 120, 40))
 		hooks.onExplode(b.shooter, hitPos, b.stats)
@@ -148,7 +139,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 		if homing then
 			local enemyRoot = hooks.getEnemyRoot(b.shooter)
 			if enemyRoot then
-				local toEnemy = (enemyRoot.Position - b.pos)
+				local toEnemy = enemyRoot.Position - b.pos
 				toEnemy = Vector3.new(toEnemy.X, toEnemy.Y, 0)
 				if toEnemy.Magnitude > 1 then
 					local speed = b.vel.Magnitude
@@ -159,20 +150,18 @@ RunService.Heartbeat:Connect(function(dt: number)
 
 		local step = b.vel * dt
 		local params = RaycastParams.new()
+		local enemyChar = hooks.getEnemyCharacter(b.shooter)
 		if b.stats.flags.phase then
-			-- Phase rounds only collide with characters.
-			local chars = {}
-			for _, plr in game:GetService("Players"):GetPlayers() do
-				if plr ~= b.shooter and plr.Character then
-					table.insert(chars, plr.Character)
-				end
-			end
+			-- Phase rounds only collide with the enemy character.
 			params.FilterType = Enum.RaycastFilterType.Include
-			params.FilterDescendantsInstances = chars
+			params.FilterDescendantsInstances = enemyChar and { enemyChar } or {}
 		else
 			params.FilterType = Enum.RaycastFilterType.Exclude
-			local shooterChar = b.shooter.Character
-			params.FilterDescendantsInstances = { folder, shooterChar :: any }
+			local ignore = { folder }
+			if b.shooter.Character then
+				table.insert(ignore, b.shooter.Character)
+			end
+			params.FilterDescendantsInstances = ignore
 		end
 
 		local result = workspace:Raycast(b.pos, step, params)
@@ -194,6 +183,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 				b.bouncesLeft -= 1
 				local n = result.Normal
 				b.vel = (b.vel - 2 * b.vel:Dot(n) * n) * 0.9
+				b.vel = Vector3.new(b.vel.X, b.vel.Y, 0)
 				b.pos = result.Position + n * 0.1
 				b.part.Position = b.pos
 			else

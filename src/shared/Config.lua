@@ -13,6 +13,7 @@ local Config = {
 	UPGRADE_PICK_TIME = 20, -- auto-picks the first card after this many seconds
 
 	-- World
+	GRAVITY = 100, -- floatier than Roblox's 196.2 so jumps reach the upper platforms
 	KILL_Y = -40, -- falling below this counts as dying
 	PLATFORM_DEPTH = 10, -- how thick (on the Z axis) map platforms are
 

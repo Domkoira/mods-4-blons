@@ -2,6 +2,7 @@
 -- Builds/destroys the current arena from a MapDef.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Maps = require(ReplicatedStorage.Shared.Maps)
 
@@ -52,6 +53,25 @@ function MapBuilder.build(index: number): (Folder, { Vector3 })
 		wall.Position = Vector3.new(side * 85, 60, 0)
 		wall.Parent = folder
 	end
+
+	-- Backdrop panel so the arena isn't floating in the default sky.
+	local backdrop = Instance.new("Part")
+	backdrop.Name = "Backdrop"
+	backdrop.Anchored = true
+	backdrop.CanCollide = false
+	backdrop.CanQuery = false
+	backdrop.CanTouch = false
+	backdrop.Material = Enum.Material.SmoothPlastic
+	backdrop.Color = def.color:Lerp(Color3.new(0, 0, 0), 0.6)
+	backdrop.Size = Vector3.new(600, 300, 2)
+	backdrop.Position = Vector3.new(0, 50, -45)
+	backdrop.Parent = folder
+
+	workspace.Gravity = Config.GRAVITY
+	Lighting.ClockTime = 14
+	Lighting.Brightness = 2
+	Lighting.Ambient = def.accent:Lerp(Color3.new(0.5, 0.5, 0.5), 0.5)
+	Lighting.OutdoorAmbient = Lighting.Ambient
 
 	folder.Parent = workspace
 	currentFolder = folder

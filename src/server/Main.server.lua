@@ -1,9 +1,11 @@
---!strict
+--!nonstrict
 -- The match director: pairs two fighters, runs rounds, hands the loser an
 -- upgrade card, first to Config.WINS_TO_TAKE_MATCH takes the match.
+-- A "fighter" is a real Player, or the practice bot when only one person is in the server.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -12,8 +14,10 @@ local Upgrades = require(ReplicatedStorage.Shared.Upgrades)
 local MapBuilder = require(script.Parent.MapBuilder)
 local PlayerStats = require(script.Parent.PlayerStats)
 local Projectiles = require(script.Parent.Projectiles)
+local Bot = require(script.Parent.Bot)
 
 Players.CharacterAutoLoads = false
+workspace.Gravity = Config.GRAVITY
 
 -- ============================================================ Remotes
 
@@ -29,43 +33,74 @@ local playerAction = Instance.new("RemoteEvent") -- client -> server
 playerAction.Name = "PlayerAction"
 playerAction.Parent = remotes
 
-local function broadcast(kind: string, ...)
+local function broadcast(kind, ...)
 	gameEvent:FireAllClients(kind, ...)
+end
+
+-- The bot isn't a real Player, so only fire at actual Instances.
+local function fireClient(fighter, kind, ...)
+	if typeof(fighter) == "Instance" then
+		gameEvent:FireClient(fighter, kind, ...)
+	end
 end
 
 -- ============================================================ Per-fighter combat state
 
-type CombatState = {
-	ammo: number,
-	reloading: boolean,
-	lastShot: number,
-	blockReadyAt: number,
-	blockUntil: number,
-	secondWindUsed: boolean,
-	inRound: boolean,
-}
-
-local combat: { [Player]: CombatState } = {}
-local fighters: { Player } = {} -- the two players currently in the match
-local roundLoser: Player? = nil
+local combat = {}
+local fighters = {} -- the two fighters currently in the match
+local roundLoser = nil
 local matchAborted = false
-local pendingOffer: { [Player]: { ids: { [string]: boolean }, chosen: string? } } = {}
+local botMatch = false
+local pendingOffer = {}
+local lastPlayed = {} -- player -> os.clock() of their last match, so spectators get a turn
 
-local function isFighter(player: Player): boolean
-	return table.find(fighters, player) ~= nil
+local function isFighter(fighter)
+	return table.find(fighters, fighter) ~= nil
 end
 
-local function enemyOf(player: Player): Player?
+local function enemyOf(fighter)
 	for _, f in fighters do
-		if f ~= player then
+		if f ~= fighter then
 			return f
 		end
 	end
 	return nil
 end
 
-local function freshCombat(player: Player): CombatState
-	local s = PlayerStats.get(player)
+local function fighterFromChar(char)
+	for _, f in fighters do
+		if f.Character == char then
+			return f
+		end
+	end
+	return nil
+end
+
+local function rootOf(fighter)
+	local char = fighter and fighter.Character
+	return char and char:FindFirstChild("HumanoidRootPart")
+end
+
+local function humanoidOf(fighter)
+	local char = fighter and fighter.Character
+	return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+-- Physics for a player's character is owned by their client, so the server can't
+-- shove it directly: ask the owning client to apply the velocity instead.
+local function impulse(fighter, velocity: Vector3)
+	if typeof(fighter) == "Instance" then
+		gameEvent:FireClient(fighter, "knock", velocity)
+	else
+		local root = rootOf(fighter)
+		if root then
+			root.AssemblyLinearVelocity += velocity
+		end
+	end
+end
+
+local function freshCombat(fighter)
+	local s = PlayerStats.get(fighter)
 	local state = {
 		ammo = s.ammo,
 		reloading = false,
@@ -75,34 +110,34 @@ local function freshCombat(player: Player): CombatState
 		secondWindUsed = false,
 		inRound = false,
 	}
-	combat[player] = state
+	combat[fighter] = state
 	return state
 end
 
-local function sendAmmo(player: Player)
-	local state = combat[player]
-	local s = PlayerStats.get(player)
+local function sendAmmo(fighter)
+	local state = combat[fighter]
+	local s = PlayerStats.get(fighter)
 	if state then
-		gameEvent:FireClient(player, "ammo", state.ammo, s.ammo, state.reloading, s.reloadTime)
+		fireClient(fighter, "ammo", state.ammo, s.ammo, state.reloading, s.reloadTime)
 	end
 end
 
-local function sendStats(player: Player)
-	local s = PlayerStats.get(player)
-	gameEvent:FireClient(player, "stats", {
+local function sendStats(fighter)
+	local s = PlayerStats.get(fighter)
+	fireClient(fighter, "stats", {
 		jumps = s.jumps,
 		fireRate = s.fireRate,
 		blockCooldown = s.blockCooldown,
 	})
 end
 
-local function broadcastScores(wins: { [Player]: number }?)
+local function broadcastScores(wins)
 	local payload = {}
 	for _, f in fighters do
 		table.insert(payload, {
 			name = f.DisplayName,
 			wins = wins and wins[f] or 0,
-			upgrades = #PlayerStats.getUpgradeNames(f),
+			upgrades = PlayerStats.getUpgradeNames(f),
 		})
 	end
 	broadcast("scores", payload, Config.WINS_TO_TAKE_MATCH)
@@ -110,7 +145,7 @@ end
 
 -- ============================================================ Health bars
 
-local function attachHealthBar(player: Player, character: Model)
+local function attachHealthBar(fighter, character: Model)
 	local head = character:WaitForChild("Head", 5)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if not head or not humanoid then
@@ -119,24 +154,24 @@ local function attachHealthBar(player: Player, character: Model)
 
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "HealthBar"
-	gui.Size = UDim2.fromScale(6, 1.4)
-	gui.StudsOffset = Vector3.new(0, 2.6, 0)
+	gui.Size = UDim2.fromOffset(120, 34)
+	gui.StudsOffset = Vector3.new(0, 2.8, 0)
 	gui.AlwaysOnTop = true
 	gui.Adornee = head
 
 	local nameLabel = Instance.new("TextLabel")
-	nameLabel.Size = UDim2.fromScale(1, 0.5)
+	nameLabel.Size = UDim2.new(1, 0, 0, 16)
 	nameLabel.BackgroundTransparency = 1
-	nameLabel.Text = player.DisplayName
+	nameLabel.Text = fighter.DisplayName
 	nameLabel.TextColor3 = Color3.new(1, 1, 1)
 	nameLabel.TextStrokeTransparency = 0.4
-	nameLabel.TextScaled = true
+	nameLabel.TextSize = 14
 	nameLabel.Font = Enum.Font.GothamBold
 	nameLabel.Parent = gui
 
 	local barBack = Instance.new("Frame")
-	barBack.Position = UDim2.fromScale(0, 0.55)
-	barBack.Size = UDim2.fromScale(1, 0.3)
+	barBack.Position = UDim2.fromOffset(0, 20)
+	barBack.Size = UDim2.new(1, 0, 0, 9)
 	barBack.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
 	barBack.BorderSizePixel = 0
 	barBack.Parent = gui
@@ -162,9 +197,9 @@ end
 
 -- ============================================================ Damage
 
-local function takeDamage(victim: Player, amount: number, attacker: Player?, fromThorns: boolean?)
+local function takeDamage(victim, amount: number, attacker, fromThorns: boolean?)
+	local humanoid = humanoidOf(victim)
 	local char = victim.Character
-	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
 	if not char or not humanoid or humanoid.Health <= 0 then
 		return
 	end
@@ -201,8 +236,7 @@ local function takeDamage(victim: Player, amount: number, attacker: Player?, fro
 		-- Lifesteal for the attacker.
 		local as = PlayerStats.get(attacker)
 		if as.lifesteal > 0 then
-			local aChar = attacker.Character
-			local aHum = aChar and aChar:FindFirstChildOfClass("Humanoid")
+			local aHum = humanoidOf(attacker)
 			if aHum and aHum.Health > 0 then
 				aHum.Health = math.min(aHum.Health + amount * as.lifesteal, aHum.MaxHealth)
 			end
@@ -214,22 +248,21 @@ end
 
 Projectiles.init({
 	isBlocking = function(character)
-		local player = Players:GetPlayerFromCharacter(character)
-		local state = player and combat[player]
+		local f = fighterFromChar(character)
+		local state = f and combat[f]
 		return (state and os.clock() < state.blockUntil) == true
 	end,
 
 	onCharacterHit = function(shooter, victimChar, pos, stats, velocity)
-		local victim = Players:GetPlayerFromCharacter(victimChar)
+		local victim = fighterFromChar(victimChar)
 		if not victim or victim == shooter then
 			return
 		end
 
 		-- Knockback.
-		local root = victimChar:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if root and velocity.Magnitude > 0 then
+		if velocity.Magnitude > 0 then
 			local push = velocity.Unit * stats.knockback + Vector3.new(0, stats.knockback * 0.4, 0)
-			root.AssemblyLinearVelocity += Vector3.new(push.X, push.Y, 0)
+			impulse(victim, Vector3.new(push.X, push.Y, 0))
 		end
 
 		takeDamage(victim, stats.damage, shooter)
@@ -241,7 +274,7 @@ Projectiles.init({
 				local ticks = 10
 				for _ = 1, ticks do
 					task.wait(0.5)
-					local hum = victimChar:FindFirstChildOfClass("Humanoid")
+					local hum = humanoidOf(victim)
 					if not hum or hum.Health <= 0 or victim.Character ~= victimChar then
 						return
 					end
@@ -252,7 +285,7 @@ Projectiles.init({
 
 		-- Chill: slow for 2 seconds.
 		if stats.flags.chill then
-			local hum = victimChar:FindFirstChildOfClass("Humanoid")
+			local hum = humanoidOf(victim)
 			if hum and hum.Health > 0 then
 				local vs = PlayerStats.get(victim)
 				hum.WalkSpeed = vs.moveSpeed * 0.6
@@ -266,55 +299,56 @@ Projectiles.init({
 	end,
 
 	onExplode = function(shooter, pos, stats)
-		for _, plr in Players:GetPlayers() do
-			if plr == shooter then
+		for _, f in fighters do
+			if f == shooter then
 				continue
 			end
-			local char = plr.Character
-			local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local root = rootOf(f)
 			if root then
 				local dist = (root.Position - pos).Magnitude
 				if dist <= stats.explosionRadius then
-					local state = combat[plr]
+					local state = combat[f]
 					if state and os.clock() < state.blockUntil then
 						continue -- shield blocks the blast
 					end
 					local falloff = 1 - 0.5 * (dist / stats.explosionRadius)
-					takeDamage(plr, stats.damage * falloff, shooter)
-					local away = (root.Position - pos)
+					takeDamage(f, stats.damage * falloff, shooter)
+					local away = root.Position - pos
 					away = Vector3.new(away.X, math.max(away.Y, 2), 0)
-					root.AssemblyLinearVelocity += away.Unit * stats.knockback * 1.5
+					impulse(f, away.Unit * stats.knockback * 1.5)
 				end
 			end
 		end
 	end,
 
 	getEnemyRoot = function(shooter)
+		return rootOf(enemyOf(shooter))
+	end,
+
+	getEnemyCharacter = function(shooter)
 		local enemy = enemyOf(shooter)
-		local char = enemy and enemy.Character
-		return char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		return enemy and enemy.Character
 	end,
 })
 
--- ============================================================ Player actions
+-- ============================================================ Fighter actions
 
-local function handleFire(player: Player, aimPoint: any)
-	if typeof(aimPoint) ~= "Vector3" or not isFighter(player) then
+local function handleFire(fighter, aimPoint)
+	if typeof(aimPoint) ~= "Vector3" or not isFighter(fighter) then
 		return
 	end
 	-- Reject NaN/absurd aim points from exploiting clients.
 	if aimPoint.X ~= aimPoint.X or aimPoint.Y ~= aimPoint.Y or aimPoint.Magnitude > 1e5 then
 		return
 	end
-	local state = combat[player]
-	local char = player.Character
-	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+	local state = combat[fighter]
+	local root = rootOf(fighter)
+	local humanoid = humanoidOf(fighter)
 	if not state or not state.inRound or state.reloading or not root or not humanoid or humanoid.Health <= 0 then
 		return
 	end
 
-	local s = PlayerStats.get(player)
+	local s = PlayerStats.get(fighter)
 	local now = os.clock()
 	if now - state.lastShot < (1 / s.fireRate) * 0.9 then
 		return
@@ -323,7 +357,7 @@ local function handleFire(player: Player, aimPoint: any)
 
 	task.spawn(function()
 		for shot = 1, s.burst do
-			if combat[player] ~= state or state.ammo <= 0 or humanoid.Health <= 0 then
+			if combat[fighter] ~= state or state.ammo <= 0 or humanoid.Health <= 0 or not state.inRound then
 				break
 			end
 			local origin = root.Position
@@ -333,19 +367,19 @@ local function handleFire(player: Player, aimPoint: any)
 			end
 			dir = dir.Unit
 			for _ = 1, s.bulletCount do
-				Projectiles.fire(player, s, origin + dir * 2 + Vector3.new(0, 0.5, 0), dir)
+				Projectiles.fire(fighter, s, origin + dir * 2 + Vector3.new(0, 0.5, 0), dir)
 			end
 
 			state.ammo -= 1
-			sendAmmo(player)
+			sendAmmo(fighter)
 			if state.ammo <= 0 then
 				state.reloading = true
-				sendAmmo(player)
+				sendAmmo(fighter)
 				task.delay(s.reloadTime, function()
-					if combat[player] == state then
+					if combat[fighter] == state then
 						state.ammo = s.ammo
 						state.reloading = false
-						sendAmmo(player)
+						sendAmmo(fighter)
 					end
 				end)
 				break
@@ -357,14 +391,14 @@ local function handleFire(player: Player, aimPoint: any)
 	end)
 end
 
-local function handleBlock(player: Player)
-	if not isFighter(player) then
+local function handleBlock(fighter)
+	if not isFighter(fighter) then
 		return
 	end
-	local state = combat[player]
-	local char = player.Character
-	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+	local state = combat[fighter]
+	local char = fighter.Character
+	local root = rootOf(fighter)
+	local humanoid = humanoidOf(fighter)
 	if not state or not state.inRound or not root or not humanoid or humanoid.Health <= 0 then
 		return
 	end
@@ -373,10 +407,10 @@ local function handleBlock(player: Player)
 	if now < state.blockReadyAt then
 		return
 	end
-	local s = PlayerStats.get(player)
+	local s = PlayerStats.get(fighter)
 	state.blockUntil = now + Config.BLOCK_DURATION
 	state.blockReadyAt = now + Config.BLOCK_DURATION + s.blockCooldown
-	gameEvent:FireClient(player, "blockCD", Config.BLOCK_DURATION + s.blockCooldown)
+	fireClient(fighter, "blockCD", Config.BLOCK_DURATION + s.blockCooldown)
 
 	-- Shield flash.
 	local shield = Instance.new("Part")
@@ -386,6 +420,7 @@ local function handleBlock(player: Player)
 	shield.Size = Vector3.one * 9
 	shield.CanCollide = false
 	shield.CanQuery = false
+	shield.CanTouch = false
 	shield.Massless = true
 	shield.CFrame = root.CFrame
 	local weld = Instance.new("WeldConstraint")
@@ -396,7 +431,7 @@ local function handleBlock(player: Player)
 	Debris:AddItem(shield, Config.BLOCK_DURATION)
 
 	-- Delete incoming bullets around you.
-	Projectiles.destroyNear(root.Position, Config.BLOCK_CLEAR_RADIUS, player)
+	Projectiles.destroyNear(root.Position, Config.BLOCK_CLEAR_RADIUS, fighter)
 
 	-- Upgrade-granted block perks.
 	local heal = s.flags.healBlock
@@ -404,13 +439,12 @@ local function handleBlock(player: Player)
 		humanoid.Health = math.min(humanoid.Health + heal, humanoid.MaxHealth)
 	end
 	if s.flags.shockBlock then
-		local enemy = enemyOf(player)
-		local eChar = enemy and enemy.Character
-		local eRoot = eChar and eChar:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local enemy = enemyOf(fighter)
+		local eRoot = rootOf(enemy)
 		if eRoot and (eRoot.Position - root.Position).Magnitude < 14 then
 			local away = eRoot.Position - root.Position
 			away = Vector3.new(away.X, math.max(away.Y, 3), 0)
-			eRoot.AssemblyLinearVelocity += away.Unit * 80
+			impulse(enemy, away.Unit * 80)
 		end
 	end
 end
@@ -431,24 +465,25 @@ end)
 
 -- ============================================================ Spawning
 
-local function spawnFighter(player: Player, pos: Vector3): Model?
+local function spawnFighter(fighter, pos: Vector3)
 	local ok = pcall(function()
-		player:LoadCharacter()
+		fighter:LoadCharacter()
 	end)
 	if not ok then
 		return nil -- player disconnected mid-spawn
 	end
-	local char = player.Character or player.CharacterAdded:Wait()
-	local root = char:WaitForChild("HumanoidRootPart", 5) :: BasePart?
+	local char = fighter.Character or fighter.CharacterAdded:Wait()
+	local root = char:WaitForChild("HumanoidRootPart", 5)
 	if not root then
 		return nil
 	end
 	char:PivotTo(CFrame.new(pos))
-	PlayerStats.applyToCharacter(player, char)
-	attachHealthBar(player, char)
-	freshCombat(player)
-	sendStats(player)
-	sendAmmo(player)
+	CollectionService:AddTag(char, "Fighter") -- the client camera follows tagged characters
+	PlayerStats.applyToCharacter(fighter, char)
+	attachHealthBar(fighter, char)
+	freshCombat(fighter)
+	sendStats(fighter)
+	sendAmmo(fighter)
 	return char
 end
 
@@ -457,9 +492,8 @@ task.spawn(function()
 	while true do
 		task.wait(0.25)
 		for _, f in fighters do
-			local char = f.Character
-			local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
-			local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+			local root = rootOf(f)
+			local humanoid = humanoidOf(f)
 			if root and humanoid and humanoid.Health > 0 then
 				if root.Position.Y < Config.KILL_Y then
 					humanoid.Health = 0
@@ -476,32 +510,39 @@ end)
 
 -- ============================================================ Upgrade picking
 
-local function offerUpgrade(loser: Player)
+local function offerUpgrade(loser)
 	local cards = Upgrades.roll(Config.UPGRADE_CHOICES)
-	local payload = {}
-	local ids: { [string]: boolean } = {}
-	for _, c in cards do
-		table.insert(payload, { id = c.id, name = c.name, desc = c.desc })
-		ids[c.id] = true
-	end
-	local offer = { ids = ids, chosen = nil :: string? }
-	pendingOffer[loser] = offer
+	local chosen
 
-	gameEvent:FireClient(loser, "offer", payload, Config.UPGRADE_PICK_TIME)
-	local enemy = enemyOf(loser)
-	if enemy then
-		gameEvent:FireClient(enemy, "message", loser.DisplayName .. " is choosing an upgrade...", Config.UPGRADE_PICK_TIME)
-	end
+	if loser.IsBot then
+		task.wait(1.5)
+		chosen = cards[math.random(#cards)].id
+	else
+		local payload = {}
+		local ids = {}
+		for _, c in cards do
+			table.insert(payload, { id = c.id, name = c.name, desc = c.desc })
+			ids[c.id] = true
+		end
+		local offer = { ids = ids, chosen = nil }
+		pendingOffer[loser] = offer
 
-	local deadline = os.clock() + Config.UPGRADE_PICK_TIME
-	while os.clock() < deadline and not offer.chosen and not matchAborted do
-		task.wait(0.1)
-	end
+		fireClient(loser, "offer", payload, Config.UPGRADE_PICK_TIME)
+		local enemy = enemyOf(loser)
+		if enemy then
+			fireClient(enemy, "message", loser.DisplayName .. " is choosing an upgrade...", Config.UPGRADE_PICK_TIME)
+		end
 
-	local chosen = offer.chosen or cards[1].id
-	pendingOffer[loser] = nil
-	if loser.Parent then
-		gameEvent:FireClient(loser, "offerClear")
+		local deadline = os.clock() + Config.UPGRADE_PICK_TIME
+		while os.clock() < deadline and not offer.chosen and not matchAborted and loser.Parent do
+			task.wait(0.1)
+		end
+
+		chosen = offer.chosen or cards[1].id
+		pendingOffer[loser] = nil
+		if loser.Parent then
+			fireClient(loser, "offerClear")
+		end
 	end
 
 	if not matchAborted and loser.Parent then
@@ -513,13 +554,32 @@ end
 
 -- ============================================================ Match loop
 
-local function runMatch(p1: Player, p2: Player)
+local function runMatch(p1, p2, vsBot: boolean)
 	fighters = { p1, p2 }
 	matchAborted = false
-	local wins: { [Player]: number } = { [p1] = 0, [p2] = 0 }
+	botMatch = vsBot
+	local wins = { [p1] = 0, [p2] = 0 }
 	PlayerStats.reset(p1)
 	PlayerStats.reset(p2)
 	local mapIndex = math.random(#Maps)
+
+	if vsBot then
+		Bot.start(p2, {
+			isActive = function(bot)
+				local state = combat[bot]
+				return state ~= nil and state.inRound
+			end,
+			getEnemyRoot = function(bot)
+				return rootOf(enemyOf(bot))
+			end,
+			getStats = function(bot)
+				return PlayerStats.get(bot)
+			end,
+			fire = handleFire,
+			block = handleBlock,
+			incoming = Projectiles.incomingNear,
+		})
+	end
 
 	broadcast("message", p1.DisplayName .. " vs " .. p2.DisplayName .. " — first to " .. Config.WINS_TO_TAKE_MATCH .. "!", 3)
 	broadcastScores(wins)
@@ -541,7 +601,7 @@ local function runMatch(p1: Player, p2: Player)
 		-- Countdown with fighters frozen in place.
 		local roots = {}
 		for _, c in { char1, char2 } do
-			local r = c:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local r = c:FindFirstChild("HumanoidRootPart")
 			if r then
 				r.Anchored = true
 				table.insert(roots, r)
@@ -563,8 +623,7 @@ local function runMatch(p1: Player, p2: Player)
 			if state then
 				state.inRound = true
 			end
-			local char = f.Character
-			local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+			local humanoid = humanoidOf(f)
 			if humanoid then
 				humanoid.Died:Once(function()
 					if not roundLoser then
@@ -588,8 +647,8 @@ local function runMatch(p1: Player, p2: Player)
 			end
 		end
 
-		local loser = roundLoser :: Player
-		local winner = enemyOf(loser) :: Player
+		local loser = roundLoser
+		local winner = enemyOf(loser)
 		wins[winner] += 1
 		broadcastScores(wins)
 
@@ -602,31 +661,50 @@ local function runMatch(p1: Player, p2: Player)
 		broadcast("message", winner.DisplayName .. " takes the round!", 2)
 		task.wait(Config.ROUND_INTERMISSION)
 		offerUpgrade(loser)
+		broadcastScores(wins)
 	end
 
 	-- Wind down.
 	fighters = {}
+	botMatch = false
 	Projectiles.clear()
-	for _, p in { p1, p2 } do
-		if p.Parent then
-			PlayerStats.reset(p)
-			if p.Character then
-				p.Character:Destroy()
+	broadcast("scores", {}, Config.WINS_TO_TAKE_MATCH)
+	for _, f in { p1, p2 } do
+		if f.IsBot then
+			Bot.destroy(f)
+			PlayerStats.remove(f)
+			combat[f] = nil
+		else
+			lastPlayed[f] = os.clock()
+			if f.Parent then
+				PlayerStats.reset(f)
+				if f.Character then
+					f.Character:Destroy()
+				end
 			end
 		end
 	end
 end
 
--- Director: waits for two players, runs matches back to back.
+-- Director: the two longest-waiting players fight; with only one player, they fight the bot.
 task.spawn(function()
 	MapBuilder.build(1) -- something to look at while waiting
 	while true do
 		local pool = Players:GetPlayers()
+		table.sort(pool, function(a, b)
+			return (lastPlayed[a] or 0) < (lastPlayed[b] or 0)
+		end)
+
 		if #pool >= 2 then
-			runMatch(pool[1], pool[2])
+			runMatch(pool[1], pool[2], false)
+		elseif #pool == 1 then
+			broadcast("message", "No challenger yet - warming up against the Practice Bot", 3)
+			task.wait(1.5)
+			if #Players:GetPlayers() == 1 then
+				runMatch(pool[1], Bot.new(), true)
+			end
 		else
-			broadcast("message", "Waiting for a challenger...", 3)
-			task.wait(3)
+			task.wait(2)
 		end
 		task.wait(1)
 	end
@@ -634,15 +712,22 @@ end)
 
 Players.PlayerAdded:Connect(function(player)
 	PlayerStats.reset(player)
-	gameEvent:FireClient(player, "message", "Waiting for the next match...", 3)
+	if botMatch then
+		-- A real challenger showed up: end the bot match so humans can fight.
+		matchAborted = true
+		broadcast("message", player.DisplayName .. " joined - bot match ended!", 3)
+	else
+		fireClient(player, "message", "Waiting for the next match...", 3)
+	end
 end)
 
 Players.PlayerRemoving:Connect(function(player)
 	if isFighter(player) then
 		matchAborted = true
-		broadcast("message", player.DisplayName .. " left — match over.", 3)
+		broadcast("message", player.DisplayName .. " left - match over.", 3)
 	end
 	PlayerStats.remove(player)
 	combat[player] = nil
 	pendingOffer[player] = nil
+	lastPlayed[player] = nil
 end)
