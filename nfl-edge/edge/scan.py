@@ -41,7 +41,7 @@ EXTREME_DISAGREE_SD = 2.5
 MIN_INDEPENDENT_OPERATORS = 2
 INCONSISTENCY_Z = 2.0
 MOVE_AGAINST_PTS = 3.0
-MODEL_VERSION = "v1.1.0-2026W15"
+MODEL_VERSION = "v1.2.0-2026W15"
 
 # ---------------------------------------------------------------- failure attribution
 CATEGORIES = ("DATA", "PRICE", "NEGATIVE_EV", "MODEL_UNCERTAINTY", "ROBUSTNESS", "MODEL_AGREEMENT", "ADVERSARIAL")
@@ -184,8 +184,117 @@ def _am(x):
 
 
 # ---------------------------------------------------------------- main
+def kickoff_utc(df: pd.DataFrame) -> pd.Series:
+    return (pd.to_datetime(df.gameday.dt.strftime("%Y-%m-%d") + " " + df.gametime)
+            .dt.tz_localize("America/New_York").dt.tz_convert("UTC"))
+
+
+def _nz(v):
+    return None if v is None or (isinstance(v, float) and np.isnan(v)) else v
+
+
+def model_output_records(base: pd.DataFrame, season: int, now, quotes: pd.DataFrame | None,
+                         horizon_days: float = 15.0) -> list[dict]:
+    """One record per upcoming game with the RAW model outputs (protocol EDGE-PREREG-H5H6-v1, section 13).
+
+    Logged for every game kicking off within the horizon, priced or not, so the prospective sample
+    is never filtered by price availability.  line_at_prediction is the verified multi-source
+    consensus at scan time, or None when no verified price exists (never imputed)."""
+    from . import prereg
+    up = base[(base.season == season) & base.result.isna() & base.pred_margin.notna()].copy()
+    if up.empty:
+        return []
+    up["kick_utc"] = kickoff_utc(up)
+    now = pd.Timestamp(now)
+    up = up[(up.kick_utc > now) & (up.kick_utc <= now + pd.Timedelta(days=horizon_days))]
+    if up.empty:
+        return []
+    fam = family_predictions(base, season, up.index)
+    code_sha = prereg.model_code_sha()
+    psha = prereg.params_sha(json.loads((ROOT / "params.json").read_text()))
+    out = []
+    for i, r in up.iterrows():
+        gq = quotes[quotes.game_id == r.game_id] if quotes is not None and len(quotes) else pd.DataFrame()
+        cs = consensus(gq[gq.market == "spread"], "spread", "home", "away") if len(gq) else None
+        ct = consensus(gq[gq.market == "total"], "total", "over", "under") if len(gq) else None
+        cs = cs if cs and cs.get("n_verified_operators", 0) > 0 else None
+        ct = ct if ct and ct.get("n_verified_operators", 0) > 0 else None
+
+        def last_ts(m):
+            x = gq[(gq.market == m) & gq.verified.astype(bool)] if len(gq) else gq
+            return None if len(x) == 0 else pd.to_datetime(x.fetched_utc, utc=True).max().isoformat()
+        E, Pf = float(fam[("spread", "epa")][i]), float(fam[("spread", "pts")][i])
+        L = None if cs is None else float(cs["line"])
+        out.append(dict(
+            record_type="model_output", protocol_id=prereg.PROTOCOL_ID, model_version=MODEL_VERSION.lstrip("v"),
+            params_sha=psha, model_code_sha=code_sha, game_id=r.game_id, season=int(r.season), week=int(r.week),
+            game_type=r.game_type, kickoff_utc=r.kick_utc.isoformat(), matchup=f"{r.away_team} @ {r.home_team}",
+            pred_margin=float(r.pred_margin),
+            pred_margin_calibrated=float(prereg.C1_INTERCEPT + prereg.C1_SLOPE * r.pred_margin),
+            spread_epa=E, spread_pts=Pf,
+            pred_total=float(r.pred_total), total_epa=float(fam[("total", "epa")][i]), total_pts=float(fam[("total", "pts")][i]),
+            sigma_margin=_nz(float(r.sigma_margin)), sigma_total=_nz(float(r.sigma_total)),
+            home_qb_used=_nz(r.get("home_qb_used")), away_qb_used=_nz(r.get("away_qb_used")),
+            home_qb_inexp=_nz(r.get("home_qb_inexp")), away_qb_inexp=_nz(r.get("away_qb_inexp")),
+            line_at_prediction=L, total_at_prediction=None if ct is None else float(ct["line"]),
+            spread_fair_home=None if cs is None else float(cs["fair"]),
+            total_fair_over=None if ct is None else float(ct["fair"]),
+            line_operators=None if cs is None else cs["operators"],
+            line_n_independent_operators=None if cs is None else cs["n_independent_operators"],
+            line_source=None if cs is None else sorted(gq.source.unique().tolist()),
+            line_quote_utc=last_ts("spread"), total_quote_utc=last_ts("total"),
+            compression_component=None if L is None else float(prereg.C2_INTERCEPT + prereg.C2_SLOPE * L),
+            family_group_at_prediction=None if L is None else str(prereg.classify([E], [Pf], [L])[0]),
+        ))
+    return out
+
+
+SIDES = {"spread": ("home", "away"), "total": ("over", "under"), "moneyline": ("home", "away")}
+
+
+def availability_records(games_up: pd.DataFrame, quotes: pd.DataFrame | None, now,
+                         history: pd.DataFrame | None = None, raw_counts: dict | None = None) -> list[dict]:
+    """Per game x market: which operators priced it, which were stale/frozen, which sides were
+    missing, and which operators priced it earlier but not now (pulled or suspended).  Nothing
+    here is ever filled in: an unavailable market is recorded as unavailable."""
+    now = pd.Timestamp(now)
+    out = []
+    for r in games_up.itertuples():
+        for m, sides in SIDES.items():
+            q = quotes[(quotes.game_id == r.game_id) & (quotes.market == m)] if quotes is not None and len(quotes) else pd.DataFrame()
+            ops = sorted(q.operator.dropna().unique().tolist()) if len(q) else []
+            stale_ops = sorted(q[q.stale.astype(bool)].operator.unique().tolist()) if len(q) and "stale" in q else []
+            frozen_ops = sorted(q[q.frozen.astype(bool)].operator.unique().tolist()) if len(q) and "frozen" in q else []
+            fresh = q[~q.stale.astype(bool)] if len(q) and "stale" in q else q
+            two_sided = sorted(o for o, g in fresh.groupby("operator") if set(sides) <= set(g.side)) if len(fresh) else []
+            groups = sorted(set(fresh[fresh.operator.isin(two_sided)].op_group.dropna())) if two_sided else []
+            seen_before = []
+            if history is not None and len(history):
+                h = history[(history.game_id == r.game_id) & (history.market == m)
+                            & (pd.to_datetime(history.fetched_utc, utc=True) < now - pd.Timedelta(minutes=1))]
+                seen_before = sorted(set(h.operator.dropna()) - set(ops))
+            if not ops:
+                status = "UNAVAILABLE"
+            elif not len(fresh):
+                status = "STALE_ONLY"
+            elif not two_sided:
+                status = "ONE_SIDED"
+            elif len(groups) < MIN_INDEPENDENT_OPERATORS:
+                status = "SINGLE_OPERATOR_GROUP"
+            else:
+                status = "MULTI_OPERATOR"
+            out.append(dict(record_type="availability", observed_utc=now.isoformat(timespec="seconds"), game_id=r.game_id,
+                            kickoff_utc=r.kick_utc.isoformat() if hasattr(r, "kick_utc") else None, market=m, status=status,
+                            operators=ops, two_sided_fresh_operators=two_sided, independent_groups=groups,
+                            stale_operators=stale_ops, frozen_operators=frozen_ops,
+                            missing_now_but_seen_before=seen_before,
+                            sources=sorted(q.source.unique().tolist()) if len(q) else []))
+    return out
+
+
 def run(refresh=False, log=False, season=2026, now=None, quotes: pd.DataFrame | None = None,
-        context: pd.DataFrame | None = None, line_history: pd.DataFrame | None = None, hypotheses=True):
+        context: pd.DataFrame | None = None, line_history: pd.DataFrame | None = None, hypotheses=True,
+        source_status: list | None = None, log_model_outputs: bool | None = None):
     now = now or datetime.now(timezone.utc)
     P = load_params()
     games, pbp = prepare(season, refresh=refresh)
@@ -224,9 +333,10 @@ def run(refresh=False, log=False, season=2026, now=None, quotes: pd.DataFrame | 
     comp_beta = np.polyfit(hist.spread_line, hist.pred_margin - hist.spread_line, 1)
 
     up = base[(base.season == season) & base.result.isna() & base.game_id.isin(quotes.game_id)].copy()
-    up["kick_utc"] = (pd.to_datetime(up.gameday.dt.strftime("%Y-%m-%d") + " " + up.gametime)
-                      .dt.tz_localize("America/New_York").dt.tz_convert("UTC"))
+    up["kick_utc"] = kickoff_utc(up)
     up = up[up.kick_utc > now]
+    mo_recs = model_output_records(base, season, now, quotes)
+    avail = availability_records(up.drop_duplicates("game_id"), quotes, now, history=line_history)
     fam = family_predictions(base, season, up.index)
     current_week = int(up.week.min())
 
@@ -520,9 +630,14 @@ def run(refresh=False, log=False, season=2026, now=None, quotes: pd.DataFrame | 
                 quote_timestamps=ts_report, dropped_invalid_quotes=quotes.attrs.get("dropped_invalid", 0),
                 thresholds=dict(MIN_EV=MIN_EV, VARIANT_PASS_SHARE=VARIANT_PASS_SHARE, MIN_INDEPENDENT_OPERATORS=MIN_INDEPENDENT_OPERATORS,
                                 EXTREME_DISAGREE_SD=EXTREME_DISAGREE_SD, INCONSISTENCY_Z=INCONSISTENCY_Z, MOVE_AGAINST_PTS=MOVE_AGAINST_PTS),
-                n_candidates=len(cdf))
+                n_candidates=len(cdf), source_status=source_status or [],
+                n_model_outputs=len(mo_recs),
+                availability_summary=pd.Series([a["status"] for a in avail]).value_counts().to_dict() if avail else {},
+                availability=avail)
     if log:
-        ledger.append([dict(record_type="scan_meta", **meta)] + cdf.to_dict("records"))
+        ledger.append([dict(record_type="scan_meta", **meta)] + cdf.to_dict("records") + mo_recs)
+        if avail:
+            ledger.append(avail, path=lines.path_for(season))
     return meta, cdf
 
 
@@ -539,11 +654,14 @@ HYPOTHESES = {
     "H5_epa_side_when_families_split": ("When the EPA-only and points-only families disagree on the spread side, the EPA side "
                                         "covers > 52.4%. Found 2026-12-17 in walk-forward 2018-26: 53.3% (n=765, se 1.8%), c "
                                         "+0.51 when split vs +0.05 when they agree; joint coefficients EPA +0.21, points -0.14. "
-                                        "Exploratory (many slices examined): tracked prospectively only. If confirmed, G3 as "
-                                        "designed filters out the informative cases."),
+                                        "Exploratory (many slices examined). PRE-REGISTERED 2026-12-17 21:51 UTC as "
+                                        "EDGE-PREREG-H5H6-v1 (theta5 = c_D - c_A > 0); evaluated only by edge.prereg on "
+                                        "post-freeze games. Tag is informational; no gate uses it."),
     "H6_decompressed_disagreement": ("Removing the part of the spread disagreement explained by the line (the model "
                                      "compresses spreads, slope 0.86) raises the information slope: walk-forward c 0.15 vs "
-                                     "0.08 on the same games, both CIs include 0. Tagged when the de-compressed lean >= 1 pt."),
+                                     "0.08 on the same games, both CIs include 0. Tagged when the de-compressed lean >= 1 pt. "
+                                     "PRE-REGISTERED as EDGE-PREREG-H5H6-v1 (theta6 with the frozen C2 map); "
+                                     "informational only."),
 }
 
 
@@ -606,8 +724,7 @@ if __name__ == "__main__":
             print("[scan] no live quotes retrieved; falling back to unverified snapshot")
         if a.context:
             ctx = odds.espn_context(2026, weeks)
-    meta, df = run(refresh=a.refresh, log=a.log, quotes=q, context=ctx, line_history=hist)
-    meta["source_status"] = src_status
+    meta, df = run(refresh=a.refresh, log=a.log, quotes=q, context=ctx, line_history=hist, source_status=src_status)
     Path(a.out).write_text(json.dumps(dict(meta=meta, candidates=df.to_dict("records")), indent=1, default=str))
     print(json.dumps({k: meta[k] for k in ("run_utc", "current_week", "n_candidates", "quote_sources")}, indent=1))
     print(df.status.value_counts().to_string())
