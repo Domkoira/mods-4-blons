@@ -23,24 +23,27 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import data, ledger, market as mk
+from . import data, ledger, market as mk, settlement, lines
 from .model import build_dists
 from .posterior import PushTables, spread_posterior, total_posterior
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def _outcome(rec, g):
-    m, side = rec["market"], rec["side"]
-    if m == "spread":
-        diff = g.result - rec["line"]  # home perspective vs bet line
-        s = np.sign(diff) if side == "home" else -np.sign(diff)
-    elif m == "total":
-        diff = g.total - rec["line"]
-        s = np.sign(diff) if side == "over" else -np.sign(diff)
-    else:
-        s = np.sign(g.result) if side == "home" else -np.sign(g.result)
-    return {1: "win", -1: "loss", 0: "push"}[int(s)]
+def _hours_late(rec, g):
+    """Hours between the kickoff logged with the prediction and the kickoff the game was played at."""
+    try:
+        played = (pd.Timestamp(f"{pd.Timestamp(g.gameday).strftime('%Y-%m-%d')} {g.gametime}")
+                  .tz_localize("America/New_York").tz_convert("UTC"))
+        return float((played - pd.Timestamp(rec["kickoff_utc"])).total_seconds() / 3600)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def _outcome(rec, g, rules=settlement.DEFAULT_RULES):
+    if settlement.settle_game_status(_hours_late(rec, g), rules) == "void":
+        return "void"
+    return settlement.settle_record(rec, int(g.home_score), int(g.away_score), rules)
 
 
 def _closing(rec, g, mdist, tdist, pushes):
@@ -61,13 +64,32 @@ def _closing(rec, g, mdist, tdist, pushes):
             ppush = s["p_push"]
         else:
             f = mk.devig_power(g.home_moneyline, g.away_moneyline)
-            pw = f if side == "home" else 1 - f
-            close_line, close_odds, ppush = None, (g.home_moneyline if side == "home" else g.away_moneyline), 0.0
+            ppush = pushes.ml_tie                              # two-way moneyline: a tie is refunded
+            pw = (1 - ppush) * (f if side == "home" else 1 - f)
+            close_line, close_odds = None, (g.home_moneyline if side == "home" else g.away_moneyline)
         clv = mk.ev_per_unit(pw, ppush, rec["odds"])
         return dict(closing_line=None if close_line is None else float(close_line), closing_odds=float(close_odds),
                     closing_fair_at_bet_line=float(pw), closing_push=float(ppush), clv_ev=float(clv))
     except Exception as e:  # noqa: BLE001
         return dict(closing_error=str(e))
+
+
+def _own_closing(rec, cache):
+    """Closing price for the logged operator/market/side from OUR line history (if recorded)."""
+    season = rec.get("season")
+    if season not in cache:
+        try:
+            cache[season] = lines.load(season)
+        except Exception:  # noqa: BLE001
+            cache[season] = pd.DataFrame()
+    h = cache[season]
+    if h.empty:
+        return None
+    c = lines.closing(h, rec["game_id"], rec["kickoff_utc"])
+    c = c[(c.market == rec["market"]) & (c.side == rec["side"])]
+    if c.empty:
+        return None
+    return c[["operator", "line", "odds", "fetched_utc"]].to_dict("records")
 
 
 def grade(refresh=True):
@@ -76,6 +98,7 @@ def grade(refresh=True):
     mdist, tdist = build_dists(games)
     pushes = PushTables(games_all, max_season=2025)
     gi = games.set_index("game_id")
+    hist_cache = {}
     new = []
     for rec in ledger.open_predictions():
         if rec["game_id"] not in gi.index:
@@ -84,9 +107,11 @@ def grade(refresh=True):
         if pd.isna(g.result):
             continue
         out = _outcome(rec, g)
-        pnl = 0.0 if out == "push" else (float(mk.american_to_decimal(rec["odds"])) - 1 if out == "win" else -1.0)
+        pnl = settlement.pnl(out, rec["odds"])
         new.append(dict(record_type="result", ref_hash=rec["hash"], ref_seq=rec["seq"], game_id=rec["game_id"],
                         market=rec["market"], side=rec["side"], status_at_log=rec["status"], outcome=out,
+                        settlement_rules=settlement.DEFAULT_RULES.version,
+                        own_closing=_own_closing(rec, hist_cache),
                         pnl_units=pnl, home_score=int(g.home_score), away_score=int(g.away_score),
                         **_closing(rec, g, mdist, tdist, pushes)))
     if new:

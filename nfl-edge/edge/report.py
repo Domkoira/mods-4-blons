@@ -25,13 +25,46 @@ def required_price(p_win, p_push, ev_target):
 
 
 def fmt_am(a):
-    return f"{a:+.0f}" if a is not None else "—"
+    return f"{a:+.0f}" if a is not None and not pd.isna(a) else "—"
+
+
+GATE_NAMES = dict(
+    G1_price="G1 price: verified, current, consistent, ≥2 independent operators",
+    G2_data="G2 data: games, pbp current, starters listed, scores reconcile",
+    G3_agreement="G3 model agreement: EPA-only and points-only families same side",
+    G4_positive_ev=f"G4 posterior EV ≥ {MIN_EV:.0%} after vig",
+    G5a_uncertainty="G5a EV > 0 at conservative c (edge outside model uncertainty)",
+    G5b_robustness="G5b EV > 0 in ≥ 90% of hyperparameter variants",
+    G6_adversarial="G6 adversarial review: no blocking flag",
+)
+FUNNEL_ORDER = ["G2_data", "G1_price", "G4_positive_ev", "G5a_uncertainty", "G5b_robustness", "G3_agreement", "G6_adversarial"]
+
+
+def funnel_tables(c: pd.DataFrame) -> dict:
+    gates = pd.DataFrame(list(c["gates"]))
+    gates = gates[[k for k in GATE_NAMES if k in gates]]
+    marg = {k: int(gates[k].sum()) for k in gates}
+    seq, alive = [], pd.Series(True, index=gates.index)
+    for k in FUNNEL_ORDER:
+        if k in gates:
+            alive = alive & gates[k]
+            seq.append((k, int(alive.sum())))
+    fails = ~gates
+    sole = {k: int((fails[k] & (fails.sum(axis=1) == 1)).sum()) for k in gates}
+    prim = pd.Series([r["category"] if r else "QUALIFIED" for r in c.primary_reason]).value_counts()
+    prim_code = pd.Series([r["code"] for r in c.primary_reason if r]).value_counts()
+    allr = pd.Series([x["category"] for p, s in zip(c.primary_reason, c.secondary_reasons)
+                      for x in ([p] if p else []) + list(s)]).groupby(level=0).size()
+    any_cat = pd.Series([cat for p, s in zip(c.primary_reason, c.secondary_reasons)
+                         for cat in {x["category"] for x in ([p] if p else []) + list(s)}]).value_counts()
+    return dict(marginal=marg, sequential=seq, sole_blocker=sole, primary=prim, primary_code=prim_code,
+                any_category=any_cat, n=len(c))
 
 
 def render(scan: dict, verification_notes: list[str] | None = None) -> str:
     meta, c = scan["meta"], pd.DataFrame(scan["candidates"])
     it = meta["info_test"]
-    gates = pd.DataFrame(list(c["gates"]))
+    ft = funnel_tables(c)
     rec = c[c.status == "RECOMMENDED"]
     wl = c[c.status == "WATCHLIST"]
     L = []
@@ -39,48 +72,67 @@ def render(scan: dict, verification_notes: list[str] | None = None) -> str:
     L.append(f"Universe: **{c.game_id.nunique()} games × 3 markets × 2 sides = {len(c)} candidates** "
              f"(every priced upcoming game, weeks {c.week.min()}–{c.week.max()}). "
              f"Quote sources: {', '.join(meta['quote_sources'])}; verified live quotes present: **{meta['any_verified_quotes']}**.\n")
+    ss = meta.get("source_status") or []
+    if ss:
+        L.append("Operator feeds this run: " + "; ".join(
+            f"{x.get('source')}: {'ok' if x.get('ok') else 'unavailable'}"
+            + (f" ({x.get('quotes', 0)} quotes, operators {x.get('operators')})" if x.get('ok') else f" — {x.get('error') or x.get('reason') or ''}")
+            for x in ss) + "\n")
     L.append("## Primary recommendations\n")
     if rec.empty:
         L.append("**NO QUALIFIED OPPORTUNITIES IDENTIFIED.**\n")
     else:
-        L.append("| Game | Selection | Book | Odds | Posterior P(win) | EV | Conservative EV | Variants + |\n|---|---|---|---|---|---|---|---|")
+        L.append("| Game | Selection | Book | Odds | Min acceptable | P(win) [interval] | EV | Conservative EV | Variants + |\n|---|---|---|---|---|---|---|---|---|")
         for r in rec.sort_values("ev_posterior", ascending=False).itertuples():
-            L.append(f"| {r.matchup} | {r.selection} | {r.book} | {r.odds:+.0f} | {r.p_posterior_win:.3f} | {r.ev_posterior:+.1%} | {r.ev_conservative:+.1%} | {r.variant_pass_share:.0%} |")
+            L.append(f"| {r.matchup} | {r.selection} | {r.book} | {r.odds:+.0f} | {fmt_am(r.min_acceptable_odds)} | "
+                     f"{r.p_posterior_win:.3f} [{r.p_posterior_interval[0]:.3f}, {r.p_posterior_interval[1]:.3f}] | "
+                     f"{r.ev_posterior:+.1%} | {r.ev_conservative:+.1%} | {r.variant_pass_share:.0%} |")
         L.append("")
 
     L.append("## Qualification funnel\n")
-    L.append("| Gate | Candidates passing |\n|---|---|")
-    names = dict(G1_price="G1 verified & current price", G2_data="G2 reliable data", G3_estimate="G3 independent estimate (model families agree)",
-                 G4_positive_ev=f"G4 posterior EV ≥ {MIN_EV:.0%} after vig", G5_robust="G5 robust (conservative c & ≥90% variants)",
-                 G6_adversarial="G6 adversarial review (no blocking flag)")
-    for k, v in names.items():
-        L.append(f"| {v} | {int(gates[k].sum())} / {len(gates)} |")
-    L.append(f"| **All six** | **{int(gates.all(axis=1).sum())}** |\n")
+    L.append("| Gate | Pass (marginal) | Sole blocker |\n|---|---|---|")
+    for k, v in GATE_NAMES.items():
+        if k in ft["marginal"]:
+            L.append(f"| {v} | {ft['marginal'][k]} / {ft['n']} | {ft['sole_blocker'][k]} |")
+    L.append(f"| **All gates** | **{len(rec)}** | |\n")
+    L.append("Sequential (dependency order): " + " → ".join(f"{k.split('_')[0]} {n}" for k, n in ft["sequential"]) + "\n")
+    L.append("### Primary rejection reason (one per candidate)\n")
+    L.append("| Category | Candidates | | Category (anywhere in reasons) | Candidates |\n|---|---|---|---|---|")
+    pr, an = list(ft["primary"].items()), list(ft["any_category"].items())
+    for j in range(max(len(pr), len(an))):
+        a = pr[j] if j < len(pr) else ("", "")
+        b = an[j] if j < len(an) else ("", "")
+        L.append(f"| {a[0]} | {a[1]} | | {b[0]} | {b[1]} |")
+    L.append("\nPrimary codes: " + ", ".join(f"`{k}` {v}" for k, v in ft["primary_code"].items()) + "\n")
 
     L.append("## Watchlist (separate from recommendations — not bets)\n")
     if wl.empty:
-        L.append("No candidate reached positive posterior EV, so the formal watchlist is empty. "
-                 "Below are the **closest candidates** and the **price at which each would clear G4 and G5**, "
-                 "i.e. conditions to check against live multi-book prices, not opinions about the games.\n")
-    near = c.sort_values("ev_posterior", ascending=False).head(10)
-    L.append("| Game | Selection | Listed odds | Model Δ (pts) | Δ needed | Posterior EV | Price needed to qualify | Blocking flags |\n|---|---|---|---|---|---|---|---|")
+        L.append("No candidate reached G4 with reliable data, so the formal watchlist is empty. "
+                 "Below: the **closest candidates** by posterior EV, the **minimum acceptable odds** (the price at which "
+                 "G4 and G5a would both pass at the current probability estimate) and what else blocks them.\n")
+    else:
+        L.append("| Game | Selection | Odds | EV | Min acceptable | Primary reason |\n|---|---|---|---|---|---|")
+        for r in wl.sort_values("ev_posterior", ascending=False).itertuples():
+            L.append(f"| {r.matchup} | {r.selection} | {r.odds:+.0f} | {r.ev_posterior:+.1%} | {fmt_am(r.min_acceptable_odds)} | {r.primary_reason['code']} |")
+        L.append("")
+    near = c.sort_values("ev_posterior", ascending=False).head(12)
+    L.append("| Game | Selection | Odds | No-vig P | Posterior P [interval] | EV (market-only + model) | Min acceptable | Gap (pp) | Primary | Secondary |\n|---|---|---|---|---|---|---|---|---|---|")
     for r in near.itertuples():
-        p_post, p_push = r.p_posterior_win, r.p_push
-        p_mkt = (1 - p_push) * r.consensus_fair
-        d1 = required_price(p_post, p_push, MIN_EV)          # G4 at point-estimate c
-        d0 = required_price(p_mkt, p_push, 0.0)               # G5: beat consensus fair (c_lo10 clipped to 0)
-        need = dec_to_american(max(d1, d0)) if d1 and d0 else None
-        bl = ", ".join(sorted({f["code"] for f in r.flags if f["blocking"]})) or "—"
-        be = f"{r.breakeven_disagreement:+.1f}" if r.breakeven_disagreement is not None and not pd.isna(r.breakeven_disagreement) else "—"
-        L.append(f"| {r.matchup} (W{r.week}) | {r.selection} | {r.odds:+.0f} | {r.disagreement:+.1f} | {be} | {r.ev_posterior:+.1%} | {fmt_am(need)} | {bl} |")
-    L.append("")
+        sec = ", ".join(dict.fromkeys(x["code"] for x in r.secondary_reasons if not r.primary_reason or x["code"] != r.primary_reason["code"])) or "—"
+        L.append(f"| {r.matchup} (W{r.week}) | {r.selection} | {r.odds:+.0f} | {r.p_novig_win_at_bet_line:.3f} | "
+                 f"{r.p_posterior_win:.3f} [{r.p_posterior_interval[0]:.3f}, {r.p_posterior_interval[1]:.3f}] | "
+                 f"{r.ev_posterior:+.1%} ({r.ev_market_only:+.1%} {r.ev_model_component:+.1%}) | {fmt_am(r.min_acceptable_odds)} | "
+                 f"{r.price_gap_pp:+.1f} | {r.primary_reason['code'] if r.primary_reason else '—'} | {sec} |")
+    L.append("\nEV is split into the **market-only** part (posterior at c = 0: the price versus the consensus no-vig price "
+             "at the bet line, i.e. vig and line shopping) and the **model** part (what the model's disagreement adds at "
+             "the estimated c). Gap = percentage points of implied probability the price must improve.\n")
 
     if "hypotheses" in c:
         L.append("### Pre-registered hypotheses tracked prospectively (never bet until confirmed out-of-sample)\n")
         for h, desc in HYPOTHESES.items():
             x = c[c.hypotheses.apply(lambda t: isinstance(t, list) and h in t)]
             L.append(f"- **{h}** — {desc}  \n  This scan: {len(x)} tagged candidate(s)" +
-                     (": " + "; ".join(f"{r.matchup} {r.selection} (Δ {r.disagreement:+.1f})" for r in x.itertuples()) if len(x) else "") + "\n")
+                     (": " + "; ".join(f"{r.matchup} {r.selection} (Δ {r.disagreement:+.1f})" for r in x.head(12).itertuples()) if len(x) else "") + "\n")
 
     if verification_notes:
         L.append("## Price verification (gate 1) — adversarial findings\n")
@@ -93,21 +145,23 @@ def render(scan: dict, verification_notes: list[str] | None = None) -> str:
     for m in ("spread", "total", "moneyline"):
         x = it[m]
         L.append(f"| {m} | {x['c']:+.3f} | [{x['lo05']:+.3f}, {x['hi95']:+.3f}] | {x['n']} | {x['sd_disagree']:.2f} |")
-    L.append("\nWith c ≈ 0.1 on spreads, a 5-point disagreement moves the posterior ~0.5 pt — worth ~1.5% win probability, "
-             "less than the ~2.4% needed to beat −110. Breaking even requires a ~7.5-point disagreement, which historically "
-             "is almost always a model blind spot (QB change, injury) rather than market error. Because the lower CI bound "
-             "of c is ≤ 0 in every market, G5 currently reduces to *the price must beat the consensus no-vig fair price*: "
-             "the only qualifying edge class today is price dislocation across books, with the model as a tie-breaker.\n")
+    L.append("\nBecause the lower CI bound of c is ≤ 0 in every market, G5a reduces to *the price must beat the consensus "
+             "no-vig price at the bet line*: with today's model the only edge class that can qualify is a price dislocation "
+             "between independent operators, with the model as a tie-breaker.\n")
 
     fl = pd.Series([code for fs in c["flags"] for code in {f["code"] for f in fs if f["blocking"]}]).value_counts()
-    L.append("## Rejections by blocking flag (candidate count)\n")
-    L += [f"- `{k}`: {v}" for k, v in fl.items()]
+    nb = pd.Series([code for fs in c["flags"] for code in {f["code"] for f in fs if not f["blocking"]}]).value_counts()
+    L.append("## Adversarial review findings (candidates carrying each flag)\n")
+    L += [f"- `{k}` (blocking): {v}" for k, v in fl.items()]
+    L += [f"- `{k}` (note): {v}" for k, v in nb.items()]
     L.append("")
-    L.append("## Raw-model 'edges' that were rejected (illustration of model confidence ≠ profitability)\n")
-    L.append("| Game | Selection | Odds | Raw model EV | Posterior EV |\n|---|---|---|---|---|")
+    L.append("## Raw-model 'edges' that were rejected (model confidence ≠ profitability)\n")
+    L.append("| Game | Selection | Odds | Raw model P [variant range] | Raw model EV | Posterior EV |\n|---|---|---|---|---|---|")
     for r in c.sort_values("ev_model_raw", ascending=False).head(6).itertuples():
-        L.append(f"| {r.matchup} | {r.selection} | {r.odds:+.0f} | {r.ev_model_raw:+.1%} | {r.ev_posterior:+.1%} |")
+        L.append(f"| {r.matchup} | {r.selection} | {r.odds:+.0f} | {r.p_model_raw:.3f} [{r.p_model_raw_range[0]:.3f}, {r.p_model_raw_range[1]:.3f}] | {r.ev_model_raw:+.1%} | {r.ev_posterior:+.1%} |")
     L.append("\nOver 2018–26 the same raw model claimed +11.5% average EV on 2,001 spread bets and realised −2.8% (closing prices).\n")
+    L.append("Full per-candidate diagnostics (probabilities, intervals, minimum odds, sensitivities, per-variant EV, all reasons) "
+             "are in the scan JSON and the ledger.\n")
     return "\n".join(L)
 
 

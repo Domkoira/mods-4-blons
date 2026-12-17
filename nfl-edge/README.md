@@ -7,9 +7,21 @@ ones included, goes into a tamper-evident ledger **before kickoff**.
 > This directory is self-contained and unrelated to the Roblox project in the repository root. Consider
 > moving it to its own repository.
 
-## Current status (2026 Week 15–16 scan)
+## Current status (2026 Week 15–16, model v1.1.0)
 
-**NO QUALIFIED OPPORTUNITIES IDENTIFIED.** See `reports/2026-W15_report.md` and `reports/validation.md`.
+**NO QUALIFIED OPPORTUNITIES IDENTIFIED.** See `reports/2026-W15_report_v1.1.md`.
+
+`reports/diagnostics/` holds the v1.1 pipeline diagnostic:
+
+1. `01_pipeline_audit.md`: 14 calculation defects plus timestamp findings, all fixed. None changed a verdict.
+2. `02_calculation_tests.md`: 254 unit tests.
+3. `03_root_cause.md`: the price is the binding constraint. With one operator, no price can beat the consensus, and the model's information beyond the close has a CI that includes 0.
+4. `04_odds_integration.md`
+5. `05_model_validation.md`: the two model families are not independent.
+6. `06_revised_funnel.md`
+7. `07_backlog.md`
+
+Historical scans (`reports/2026-W15_report.md`, v1.0.1) are kept unchanged.
 
 ## Design in one paragraph
 
@@ -26,16 +38,31 @@ price (line shopping), and the model cannot argue otherwise.
 
 ## Gates
 
-| Gate | Rule |
-|---|---|
-| G1 price | best quote is from a live API, ≤ 30 min old, and ≥ 2 verified books form the consensus |
-| G2 data | both teams ≥ 8 current-season games of play-by-play; data through the previous week; starters identified |
-| G3 estimate | finite model estimate and EPA-only/points-only model families agree on the side |
-| G4 +EV | posterior EV ≥ +1% per unit at the point estimate of *c* |
-| G5 robust | EV > 0 at *c* = 10th bootstrap percentile (floored at 0) **and** EV > 0 in ≥ 90% of 11 hyperparameter variants |
-| G6 adversarial | no blocking flag: `LINEUP_CHANGE`, `UNPROVEN_QB`, `LINEUP_UNCONFIRMED`, `QB_STATUS_UNCERTAIN`, `MODEL_FAMILIES_DISAGREE`, `EXTREME_DISAGREEMENT` (> 2.5 sd), `PRICES_INTERNALLY_INCONSISTENT` (ML-implied margin vs spread, \|z\| > 2), `MARKET_MOVED_AGAINST` (line moved ≥ 3 pts since open away from the model's side), `STALE_QUOTE` |
+| Gate (v1.1) | Rule | Failure codes |
+|---|---|---|
+| G1 price | best quote verified live, fresh (fetch ≤ 30 min, ≤ 10 min behind the freshest operator, sides ≤ 2 min apart, not frozen), consistent (ML-implied margin vs spread \|z\| ≤ 2), and the consensus has ≥ 2 **independent operator groups** | `PRICE_UNVERIFIED`, `PRICE_STALE`, `PRICE_INTERNALLY_INCONSISTENT`, `PRICE_INSUFFICIENT_OPERATORS` |
+| G2 data | both teams ≥ 8 games; pbp through last week; both starters listed; pbp scores reconcile with the schedule | `DATA_*` |
+| G3 agreement | EPA-only and points-only families on the same side of the market (spread, total **and** moneyline) | `MODEL_FAMILIES_DISAGREE` |
+| G4 +EV | posterior EV ≥ +1% per unit at the point estimate of *c* | `NEGATIVE_EV`, `EV_BELOW_THRESHOLD` |
+| G5a uncertainty | EV > 0 at *c* = 10th bootstrap percentile (floored at 0) | `EDGE_WITHIN_MODEL_UNCERTAINTY` |
+| G5b robustness | EV > 0 in ≥ 90% of 13 hyperparameter variants (every tuned parameter perturbed) | `NOT_ROBUST_TO_PARAMETERS` |
+| G6 adversarial | no blocking red-team flag | `LINEUP_CHANGE`, `UNPROVEN_QB`, `QB_STATUS_UNCERTAIN` (nflverse or ESPN), `EXTREME_DISAGREEMENT` (> 2.5 sd), `MARKET_MOVED_AGAINST` |
 
-Consensus fair price: median power-devig across books at the modal line. When market-making books
+Thresholds are unchanged from v1.0, and a unit test guards them. Every rejected candidate gets a
+**primary reason**: the first failure in dependency order (data → price integrity → EV → uncertainty →
+robustness → agreement → adversarial → operator count). All other failures are recorded as **secondary
+reasons**, each with a category: DATA, PRICE, NEGATIVE_EV, MODEL_UNCERTAINTY, ROBUSTNESS, MODEL_AGREEMENT
+or ADVERSARIAL.
+
+Each candidate also records:
+
+* probabilities: raw model probability with its range across variants; vig-inclusive implied, no-vig (conditional and at the bet line), posterior with its interval (c 90% CI × variants), conservative posterior, and break-even;
+* EV: point, interval and conservative; split into market-only and model components; per variant; per de-vig method;
+* prices: minimum acceptable odds for G4, for G5a and combined, and the price gap in pp;
+* sensitivities: EV per pp of probability, pp needed to qualify, dEV/dc, and break-even disagreement;
+* context: operators and independence groups, quote-quality flags, and the FPI shadow probability.
+
+Consensus fair price: median power-devig across operators (one vote each, latest snapshot, both sides from the same snapshot, never imputed) at the modal line. When market-making books
 (Pinnacle, Circa, …) quote the game, they become the anchor, because an outlier at a sharp book is the
 market *leading*, not a stale price.
 
@@ -66,6 +93,11 @@ market *leading*, not a stale price.
   open (r = −0.46, p = 0.008): today's apparent edges are information lag. Whether the model is ever *ahead*
   of the market can only be measured prospectively, so scan early in the week.
 
+* **H4**: ESPN FPI (external, market-free) adds information. Logged as a shadow on every candidate since v1.1.
+* **H5**: when the EPA-only and points-only families split, the EPA side covers above 52.4%. Walk-forward
+  2018–26 showed 53.3% (n = 765), c +0.51 when split vs +0.05 when they agree. This is exploratory.
+* **H6**: the de-compressed disagreement (the line-explained part removed) is more informative. Walk-forward c is 0.15 vs 0.08.
+
 To promote a hypothesis, the prospective (ledger-only) data must have a 90% CI lower bound for *c* above 0.
 Once promoted, it gets a new model version; it is never retro-fitted.
 
@@ -73,24 +105,31 @@ Once promoted, it gets a new model version; it is never retro-fitted.
 
 ```bash
 export NFL_EDGE_DATA=~/.cache/nfl-edge              # raw data cache (outside the repo)
-pip install pandas numpy pyarrow scipy scikit-learn
-python -m edge.scan --refresh --live --log --out reports/<season>-W<wk>_scan.json   # Tue/Wed openers, Fri after injury designations, Sun AM
+pip install pandas numpy pyarrow scipy scikit-learn pytest
+python -m pytest tests/                             # 254 calculation tests; must pass before any scan of record
+python -m edge.scan --refresh --live --context --log --out reports/<season>-W<wk>_scan.json   # cadence: reports/diagnostics/04
+#   --live also appends every quote to ledger/lines/lines_<season>.jsonl (hash-chained line history)
 python -m edge.report reports/<...>_scan.json --out reports/<...>_report.md
 git add ledger reports && git commit -m "scan W<wk>" && git push   # before kickoff: external timestamp
 python -m edge.grade                                # after games: append results, CLV, metrics
 python -m edge.validate                             # re-run out-of-sample validation (monthly)
+python -m edge.model_validation                     # family independence, calibration, bands, push tables, drift
+python -m edge.diagnostics                          # revised funnel + attribution from the ledger
 ```
 
-`--live` pulls current and opening prices from three sources:
+`--live` pulls current and opening prices:
 
-* **ESPN** (keyless; currently the DraftKings feed). Tested 2026-12-17.
-* **Action Network**. It answered 403 "Request blocked" (CloudFront bot protection) to this client.
-* **The Odds API**. Needs `ODDS_API_KEY` (passed in the query string). This is the only practical
-  multi-book source, and **G1 needs ≥ 2 independent books**, so no bet can qualify until it, or another
-  multi-book feed, is configured.
+* **ESPN** (keyless; currently the DraftKings feed only). Tested 2026-12-17.
+* **The Odds API**: dozens of operators with per-market timestamps. The key is sent **only** in the
+  `x-api-key` header. In a cloud session, save it as a network secret on the "mods-4-blons" environment
+  (host `api.the-odds-api.com`, header `x-api-key`, no prefix). Elsewhere, set `ODDS_API_KEY`. This is the
+  only practical multi-operator source, and **G1 needs ≥ 2 independent operator groups**, so no bet can
+  qualify until it is configured.
+* Action Network and DraftKings direct refuse automated clients (403).
 
-Every adapter fails closed and saves raw responses for audit. Without live quotes the scanner falls back
-to the unverified nflverse snapshot.
+Every adapter fails closed, records its status in the scan meta, and saves raw responses (never keys)
+for audit. Missing prices are never imputed. Without live quotes the scanner falls back to the unverified
+nflverse snapshot, which can never pass G1.
 
 ## Governance
 
@@ -103,6 +142,10 @@ to the unverified nflverse snapshot.
 ## Modules
 
 `data` ingestion · `model` ratings, stage-2 and key-number pmf · `pipeline` walk-forward · `backtest`
-information test, calibration and naive ROI · `posterior` market-anchored probabilities, consensus and
-push tables · `odds` quote adapters · `scan` gates and adversarial checks · `ledger` hash chain · `grade`
-CLV, ROI, Brier, calibration and drift · `report`, `validate` markdown outputs.
+information test, calibration and naive ROI · `market` price math (conversions, de-vig, EV, minimum odds,
+Kelly) · `settlement` explicit, versioned settlement rules · `posterior` market-anchored probabilities,
+operator-independent consensus and push tables · `odds` operator registry and quote adapters · `quality`
+staleness, skew, outlier and frozen-line checks · `lines` hash-chained line history · `scan` gates,
+diagnostics and failure attribution · `ledger` hash chain · `grade` settlement, CLV, ROI, Brier,
+calibration and drift · `report`, `validate`, `model_validation`, `diagnostics` markdown outputs ·
+`tests/` unit tests.

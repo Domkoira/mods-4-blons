@@ -1,0 +1,340 @@
+{
+ "old_scan": {
+  "run_utc": "2026-12-17T20:31:11+00:00",
+  "version": "v1.0.1-2026W15",
+  "seq": 386
+ },
+ "new_scan": {
+  "run_utc": "2026-12-17T21:00:52+00:00",
+  "version": "v1.1.0-2026W15",
+  "seq": 579
+ },
+ "old": {
+  "marginal": {
+   "G1_price": 0,
+   "G2_data": 192,
+   "G3_estimate": 140,
+   "G4_positive_ev": 0,
+   "G5_robust": 0,
+   "G6_adversarial": 43
+  },
+  "n": 192,
+  "blocking": {
+   "LINEUP_UNCONFIRMED": 96,
+   "MODEL_FAMILIES_DISAGREE": 52,
+   "UNPROVEN_QB": 48,
+   "MARKET_MOVED_AGAINST": 26,
+   "PRICES_INTERNALLY_INCONSISTENT": 12,
+   "QB_STATUS_UNCERTAIN": 12,
+   "LINEUP_CHANGE": 12
+  }
+ },
+ "new": {
+  "marginal": {
+   "G1_price": 0,
+   "G2_data": 96,
+   "G3_agreement": 124,
+   "G4_positive_ev": 0,
+   "G5a_uncertainty": 0,
+   "G5b_robustness": 0,
+   "G6_adversarial": 97
+  },
+  "sequential": [
+   [
+    "G2_data",
+    96
+   ],
+   [
+    "G1_price",
+    0
+   ],
+   [
+    "G4_positive_ev",
+    0
+   ],
+   [
+    "G5a_uncertainty",
+    0
+   ],
+   [
+    "G5b_robustness",
+    0
+   ],
+   [
+    "G3_agreement",
+    0
+   ],
+   [
+    "G6_adversarial",
+    0
+   ]
+  ],
+  "sole_blocker": {
+   "G1_price": 0,
+   "G2_data": 0,
+   "G3_agreement": 0,
+   "G4_positive_ev": 0,
+   "G5a_uncertainty": 0,
+   "G5b_robustness": 0,
+   "G6_adversarial": 0
+  },
+  "primary": {
+   "DATA": 96,
+   "NEGATIVE_EV": 90,
+   "PRICE": 6
+  },
+  "primary_code": {
+   "DATA_STARTER_UNCONFIRMED": 96,
+   "NEGATIVE_EV": 90,
+   "PRICE_INTERNALLY_INCONSISTENT": 6
+  },
+  "any_category": {
+   "ROBUSTNESS": 192,
+   "MODEL_UNCERTAINTY": 192,
+   "NEGATIVE_EV": 192,
+   "PRICE": 192,
+   "DATA": 96,
+   "ADVERSARIAL": 95,
+   "MODEL_AGREEMENT": 68
+  }
+ },
+ "failed_gates_per_candidate": {
+  "4": 43,
+  "5": 68,
+  "6": 52,
+  "7": 29
+ },
+ "current_week": {
+  "week": 15,
+  "n": 96,
+  "primary": {
+   "NEGATIVE_EV": 90,
+   "PRICE_INTERNALLY_INCONSISTENT": 6
+  }
+ },
+ "ev_decomposition": [
+  {
+   "market": "moneyline",
+   "n": 64,
+   "ev_market_only_mean": -0.05092769720353702,
+   "ev_market_only_best": -0.012565459636806678,
+   "ev_model_component_max": 0.04357405822631244,
+   "ev_posterior_best": -0.013102988044229158,
+   "price_gap_pp_min": 2.001055851970779,
+   "price_gap_pp_median": 2.562134167381906
+  },
+  {
+   "market": "spread",
+   "n": 64,
+   "ev_market_only_mean": -0.0429960781667528,
+   "ev_market_only_best": -0.03723542039365674,
+   "ev_model_component_max": 0.03413322269231184,
+   "ev_posterior_best": -0.010139164451572757,
+   "price_gap_pp_min": 2.1694879652545684,
+   "price_gap_pp_median": 2.7519486630745855
+  },
+  {
+   "market": "total",
+   "n": 64,
+   "ev_market_only_mean": -0.043933733341555946,
+   "ev_market_only_best": -0.03967414185247797,
+   "ev_model_component_max": 0.0014554008595660806,
+   "ev_posterior_best": -0.03961682970643354,
+   "price_gap_pp_min": 2.648706061802586,
+   "price_gap_pp_median": 2.7865053606201586
+  }
+ ],
+ "devig_sensitivity": [
+  {
+   "market": "moneyline",
+   "additive": -0.04458941889728177,
+   "multiplicative": -0.03723035490026166,
+   "power": -0.04869930018754062,
+   "shin": -0.04458941889728395
+  },
+  {
+   "market": "spread",
+   "additive": -0.04294938901192736,
+   "multiplicative": -0.04293194809484264,
+   "power": -0.04295823293801148,
+   "shin": -0.04294938901192735
+  },
+  {
+   "market": "total",
+   "additive": -0.04392622455594841,
+   "multiplicative": -0.04391356423797456,
+   "power": -0.043932642954883055,
+   "shin": -0.04392622455594841
+  }
+ ],
+ "devig_spread_pp": {
+  "mean": 0.8703719306779741,
+  "max": 15.549965570748714,
+  "by_market": {
+   "spread": 0.09879446507943518,
+   "total": 0.0838566742514573,
+   "moneyline": 2.4284646527030294
+  }
+ },
+ "counterfactual_pass_counts": {
+  "without G1": 0,
+  "without G1+G2": 0,
+  "without G1+G6": 0,
+  "without G1+G2+G3+G6": 0
+ },
+ "near_misses": [
+  {
+   "matchup": "CIN @ IND",
+   "week": 16,
+   "selection": "IND +7.5",
+   "odds": -105.0,
+   "ev": -0.010139164451572757,
+   "ev_market_only": -0.044272387143884595,
+   "ev_model": 0.03413322269231184,
+   "min_acceptable": 105.0,
+   "gap_pp": 2.267610073223353,
+   "primary": "DATA_STARTER_UNCONFIRMED",
+   "secondary": [
+    "DATA_STARTER_UNCONFIRMED",
+    "PRICE_INTERNALLY_INCONSISTENT",
+    "NEGATIVE_EV",
+    "EDGE_WITHIN_MODEL_UNCERTAINTY",
+    "NOT_ROBUST_TO_PARAMETERS",
+    "MARKET_MOVED_AGAINST",
+    "PRICE_INSUFFICIENT_OPERATORS"
+   ]
+  },
+  {
+   "matchup": "MIA @ GB",
+   "week": 15,
+   "selection": "GB ML",
+   "odds": -870.0,
+   "ev": -0.013102988044229158,
+   "ev_market_only": -0.012565459636806678,
+   "ev_model": -0.0005375284074224801,
+   "min_acceptable": -708.0,
+   "gap_pp": 2.0585273895385336,
+   "primary": "NEGATIVE_EV",
+   "secondary": [
+    "EDGE_WITHIN_MODEL_UNCERTAINTY",
+    "NOT_ROBUST_TO_PARAMETERS",
+    "MODEL_FAMILIES_DISAGREE",
+    "UNPROVEN_QB",
+    "PRICE_INSUFFICIENT_OPERATORS"
+   ]
+  },
+  {
+   "matchup": "DET @ MIN",
+   "week": 15,
+   "selection": "DET +4.5",
+   "odds": -117.0,
+   "ev": -0.013839268408401106,
+   "ev_market_only": -0.04023751183420865,
+   "ev_model": 0.026398243425807544,
+   "min_acceptable": -107.0,
+   "gap_pp": 2.1694879652545684,
+   "primary": "NEGATIVE_EV",
+   "secondary": [
+    "EDGE_WITHIN_MODEL_UNCERTAINTY",
+    "NOT_ROBUST_TO_PARAMETERS",
+    "MARKET_MOVED_AGAINST",
+    "PRICE_INSUFFICIENT_OPERATORS"
+   ]
+  },
+  {
+   "matchup": "NE @ NYJ",
+   "week": 16,
+   "selection": "NE +2.5",
+   "odds": -110.0,
+   "ev": -0.014359779566332664,
+   "ev_market_only": -0.04545454545454458,
+   "ev_model": 0.031094765888211917,
+   "min_acceptable": -100.0,
+   "gap_pp": 2.380952380952339,
+   "primary": "DATA_STARTER_UNCONFIRMED",
+   "secondary": [
+    "DATA_STARTER_UNCONFIRMED",
+    "NEGATIVE_EV",
+    "EDGE_WITHIN_MODEL_UNCERTAINTY",
+    "NOT_ROBUST_TO_PARAMETERS",
+    "QB_STATUS_UNCERTAIN",
+    "MARKET_MOVED_AGAINST",
+    "PRICE_INSUFFICIENT_OPERATORS"
+   ]
+  },
+  {
+   "matchup": "JAX @ HOU",
+   "week": 15,
+   "selection": "JAX +3",
+   "odds": -114.0,
+   "ev": -0.014449561870237604,
+   "ev_market_only": -0.039586782282979516,
+   "ev_model": 0.025137220412741912,
+   "min_acceptable": -103.0,
+   "gap_pp": 2.342768052961497,
+   "primary": "NEGATIVE_EV",
+   "secondary": [
+    "EDGE_WITHIN_MODEL_UNCERTAINTY",
+    "NOT_ROBUST_TO_PARAMETERS",
+    "QB_STATUS_UNCERTAIN",
+    "PRICE_INSUFFICIENT_OPERATORS"
+   ]
+  },
+  {
+   "matchup": "NYJ @ ARI",
+   "week": 15,
+   "selection": "ARI +5.5",
+   "odds": -110.0,
+   "ev": -0.014734507060404078,
+   "ev_market_only": -0.043231824744328406,
+   "ev_model": 0.028497317683924328,
+   "min_acceptable": -100.0,
+   "gap_pp": 2.26452415327435,
+   "primary": "NEGATIVE_EV",
+   "secondary": [
+    "EDGE_WITHIN_MODEL_UNCERTAINTY",
+    "NOT_ROBUST_TO_PARAMETERS",
+    "LINEUP_CHANGE",
+    "UNPROVEN_QB",
+    "MARKET_MOVED_AGAINST",
+    "PRICE_INSUFFICIENT_OPERATORS"
+   ]
+  },
+  {
+   "matchup": "SEA @ PHI",
+   "week": 15,
+   "selection": "SEA ML",
+   "odds": -650.0,
+   "ev": -0.016690140839928702,
+   "ev_market_only": -0.01418911828517977,
+   "ev_model": -0.002501022554748933,
+   "min_acceptable": -539.0,
+   "gap_pp": 2.2979677892930206,
+   "primary": "NEGATIVE_EV",
+   "secondary": [
+    "EDGE_WITHIN_MODEL_UNCERTAINTY",
+    "NOT_ROBUST_TO_PARAMETERS",
+    "UNPROVEN_QB",
+    "PRICE_INSUFFICIENT_OPERATORS"
+   ]
+  },
+  {
+   "matchup": "SF @ LAC",
+   "week": 15,
+   "selection": "SF ML",
+   "odds": -565.0,
+   "ev": -0.017694755807965562,
+   "ev_market_only": -0.015029180817285798,
+   "ev_model": -0.0026655749906797643,
+   "min_acceptable": -475.0,
+   "gap_pp": 2.337573745572319,
+   "primary": "PRICE_INTERNALLY_INCONSISTENT",
+   "secondary": [
+    "NEGATIVE_EV",
+    "EDGE_WITHIN_MODEL_UNCERTAINTY",
+    "NOT_ROBUST_TO_PARAMETERS",
+    "PRICE_INSUFFICIENT_OPERATORS"
+   ]
+  }
+ ]
+}
