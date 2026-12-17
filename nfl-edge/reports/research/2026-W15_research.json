@@ -1,0 +1,351 @@
+{
+ "generated_utc": "2026-12-17T22:10:36+00:00",
+ "season": 2026,
+ "week": 15,
+ "ledger": "ok (1227 records, chain intact)",
+ "ledger_ok": true,
+ "line_history": "ok (960 records, chain intact)",
+ "line_history_ok": true,
+ "scans_this_week": [
+  {
+   "seq": 0,
+   "run_utc": "2026-12-17T20:25:36+00:00",
+   "version": "v1.0-2026W15",
+   "n_candidates": 192,
+   "n_model_outputs": 0
+  },
+  {
+   "seq": 193,
+   "run_utc": "2026-12-17T20:28:03+00:00",
+   "version": "v1.0.1-2026W15",
+   "n_candidates": 192,
+   "n_model_outputs": 0
+  },
+  {
+   "seq": 386,
+   "run_utc": "2026-12-17T20:31:11+00:00",
+   "version": "v1.0.1-2026W15",
+   "n_candidates": 192,
+   "n_model_outputs": 0
+  },
+  {
+   "seq": 579,
+   "run_utc": "2026-12-17T21:00:52+00:00",
+   "version": "v1.1.0-2026W15",
+   "n_candidates": 192,
+   "n_model_outputs": 0
+  },
+  {
+   "seq": 773,
+   "run_utc": "2026-12-17T21:55:01+00:00",
+   "version": "v1.2.0-2026W15",
+   "n_candidates": 192,
+   "n_model_outputs": 33
+  },
+  {
+   "seq": 1000,
+   "run_utc": "2026-12-17T22:00:02+00:00",
+   "version": "v1.2.1-2026W15",
+   "n_candidates": 192,
+   "n_model_outputs": 33
+  }
+ ],
+ "coverage": {
+  "run_utc": "2026-12-17T22:00:02+00:00",
+  "model_version": "v1.2.1-2026W15",
+  "current_week": 15,
+  "last_pbp_week": 14,
+  "data_fingerprint": {
+   "games_csv_sha": "d160362441e1938f",
+   "pbp_2026_sha": "5a37fbd716c2733c"
+  },
+  "score_mismatch": [],
+  "dropped_invalid_quotes": 0,
+  "sources": [
+   {
+    "ok": true,
+    "operators": [
+     "draftkings"
+    ],
+    "quotes": 192,
+    "source": "espn"
+   },
+   {
+    "error": "HTTP 401: b'{\"message\":\"API key is not valid. Get an API key at https://the-odds-api.com\",\"error_code\":\"INVALID_KEY\",\"details_url\":\"https://the-odds-api.com/liveapi/guides/v4/api-error-codes.html#invalid-key\"}\\n'",
+    "ok": false,
+    "source": "the-odds-api"
+   }
+  ],
+  "quote_sources": [
+   "espn"
+  ],
+  "availability_by_market": {
+   "moneyline": {
+    "SINGLE_OPERATOR_GROUP": 32
+   },
+   "spread": {
+    "SINGLE_OPERATOR_GROUP": 32
+   },
+   "total": {
+    "SINGLE_OPERATOR_GROUP": 32
+   }
+  },
+  "games_with_2plus_independent_groups": 0,
+  "games_priced": 32,
+  "operators_seen": [
+   "draftkings"
+  ],
+  "independent_groups_seen": [
+   "draftkings"
+  ],
+  "closing_capture": {
+   "games_kicked_off": 0,
+   "with_quote_within_60min": 0,
+   "minutes_before_kickoff": {}
+  },
+  "line_history_snapshots": 6
+ },
+ "funnel": {
+  "n": 192,
+  "status": {
+   "REJECTED": 192
+  },
+  "primary_category": {
+   "DATA": 96,
+   "NEGATIVE_EV": 90,
+   "PRICE": 6
+  },
+  "primary_code": {
+   "DATA_STARTER_UNCONFIRMED": 96,
+   "NEGATIVE_EV": 90,
+   "PRICE_INTERNALLY_INCONSISTENT": 6
+  },
+  "any_category": {
+   "MODEL_UNCERTAINTY": 192,
+   "ROBUSTNESS": 192,
+   "PRICE": 192,
+   "NEGATIVE_EV": 192,
+   "DATA": 96,
+   "ADVERSARIAL": 89,
+   "MODEL_AGREEMENT": 70
+  },
+  "n_recommended": 0,
+  "n_watchlist": 0,
+  "ev_market_only": {
+   "n": 192,
+   "mean": -0.04602794543349542,
+   "lo95": -0.04914750801631754,
+   "hi95": -0.042908382850673304
+  },
+  "ev_model_component": {
+   "n": 192,
+   "mean": 0.0007852358591707355,
+   "lo95": -0.0010985525053881207,
+   "hi95": 0.0026690242237295916
+  },
+  "closest": [
+   {
+    "game": "MIA @ GB",
+    "market": "moneyline",
+    "side": "home",
+    "odds": -870.0,
+    "ev_posterior": -0.013131997714950272,
+    "ev_conservative": -0.012565459636806678,
+    "primary": "NEGATIVE_EV"
+   },
+   {
+    "game": "SEA @ PHI",
+    "market": "moneyline",
+    "side": "away",
+    "odds": -650.0,
+    "ev_posterior": -0.01687805169887155,
+    "ev_conservative": -0.014397128261985609,
+    "primary": "NEGATIVE_EV"
+   },
+   {
+    "game": "NE @ KC",
+    "market": "moneyline",
+    "side": "home",
+    "odds": -599.0,
+    "ev_posterior": -0.020215068243364942,
+    "ev_conservative": -0.0146394112862549,
+    "primary": "NEGATIVE_EV"
+   },
+   {
+    "game": "SF @ LAC",
+    "market": "moneyline",
+    "side": "away",
+    "odds": -577.0,
+    "ev_posterior": -0.017707592574275705,
+    "ev_conservative": -0.014946793061086067,
+    "primary": "PRICE_INTERNALLY_INCONSISTENT"
+   },
+   {
+    "game": "CIN @ IND",
+    "market": "moneyline",
+    "side": "away",
+    "odds": -476.0,
+    "ev_posterior": -0.027419053276484917,
+    "ev_conservative": -0.016237360043324545,
+    "primary": "DATA_STARTER_UNCONFIRMED"
+   }
+  ]
+ },
+ "model_scores": {
+  "eligible_exclusions": {
+   "kickoff_before_freeze": 0,
+   "logged_before_freeze": 0,
+   "logged_at_or_after_kickoff": 0,
+   "model_version_below_1.2.0": 0,
+   "params_not_frozen": 0,
+   "model_code_not_frozen": 33,
+   "records": 66,
+   "games_with_eligible_prediction": 33,
+   "awaiting_result": 33,
+   "missing_closing_spread": 0
+  },
+  "n_graded": 0
+ },
+ "h5h6": {
+  "protocol_id": "EDGE-PREREG-H5H6-v1",
+  "t0": "2026-12-17T21:51:14+00:00",
+  "amendments": 1,
+  "prospective": {
+   "counts": {
+    "n": 0,
+    "n_D": 0,
+    "n_A": 0,
+    "n_X": 0,
+    "n_weeks": 0,
+    "seasons": null,
+    "n_epa_side_D": 0
+   },
+   "decisions": {
+    "H5": "NOT ESTIMABLE",
+    "H6": "NOT ESTIMABLE"
+   },
+   "note": "fewer than 10 games or 3 weeks: nothing estimable yet",
+   "exclusions": {
+    "kickoff_before_freeze": 0,
+    "logged_before_freeze": 0,
+    "logged_at_or_after_kickoff": 0,
+    "model_version_below_1.2.0": 0,
+    "params_not_frozen": 0,
+    "model_code_not_frozen": 33,
+    "records": 66,
+    "games_with_eligible_prediction": 33,
+    "awaiting_result": 33,
+    "missing_closing_spread": 0
+   },
+   "estimates": {}
+  },
+  "holdout": {
+   "seq": 1226,
+   "counts": {
+    "n": 3738,
+    "n_A": 2446,
+    "n_D": 1292,
+    "n_X": 0,
+    "n_epa_side_D": 1260,
+    "n_weeks": 294,
+    "seasons": [
+     2002,
+     2015
+    ]
+   },
+   "decisions": {
+    "H5": "HOLDOUT - NOT REPLICATED",
+    "H6": "HOLDOUT - REPLICATED (replication evidence only; cannot promote)"
+   },
+   "estimates": {
+    "theta5": {
+     "est": -0.019882251957283215,
+     "q": {
+      "0.0167": -0.6031271822365096,
+      "0.0250": -0.553621691535033,
+      "0.0500": -0.46939228425757645,
+      "0.5000": -0.022702223709936756,
+      "0.9500": 0.4126927687026475,
+      "0.9750": 0.5028541403975312,
+      "0.9833": 0.5472083778141614
+     },
+     "se": 0.27081114506545284
+    },
+    "theta6": {
+     "est": 0.05672469305165656,
+     "q": {
+      "0.0167": 0.006917018057680341,
+      "0.0250": 0.011519022684981506,
+      "0.0500": 0.01939031405086272,
+      "0.5000": 0.056384478340156,
+      "0.9500": 0.0957656691031161,
+      "0.9750": 0.10266579120449451,
+      "0.9833": 0.10620417162371754
+     },
+     "se": 0.02306441464187043
+    },
+    "c_all": {
+     "est": 0.2712739656233515,
+     "q": {
+      "0.0167": 0.09869908807564631,
+      "0.0250": 0.11279912860547789,
+      "0.0500": 0.14036779302932015,
+      "0.5000": 0.26691585136638774,
+      "0.9500": 0.40401221381068314,
+      "0.9750": 0.4322528010428261,
+      "0.9833": 0.4478764029714303
+     },
+     "se": 0.08162660863550307
+    },
+    "c_D": {
+     "est": 0.25344292783270633,
+     "q": {
+      "0.0167": -0.3039212749526384,
+      "0.0250": -0.2613550126963334,
+      "0.0500": -0.16866696027612005,
+      "0.5000": 0.24511303493001874,
+      "0.9500": 0.6642489505769011,
+      "0.9750": 0.7508640506271616,
+      "0.9833": 0.7825641705182985
+     },
+     "se": 0.25805230606145696
+    },
+    "c_A": {
+     "est": 0.27332517978998955,
+     "q": {
+      "0.0167": 0.09747657343589765,
+      "0.0250": 0.11571560702092015,
+      "0.0500": 0.13753281275355259,
+      "0.5000": 0.26958636248143697,
+      "0.9500": 0.4150459520437821,
+      "0.9750": 0.44007750760718967,
+      "0.9833": 0.45791789788504633
+     },
+     "se": 0.08568967803272017
+    }
+   }
+  },
+  "discovery_reference": {
+   "n": 2435,
+   "n_D": 783,
+   "n_A": 1652,
+   "share_D": 0.322,
+   "theta5": 0.4518,
+   "theta5_se": 0.2959,
+   "c_D": 0.5063,
+   "c_A": 0.0544,
+   "c_all": 0.0972,
+   "b_E": 0.21,
+   "b_P": -0.14,
+   "epa_side_win_rate_D": 0.5333,
+   "n_epa_side_D": 765,
+   "theta6": 0.0398,
+   "theta6_se": 0.0302,
+   "compression_slope": 0.855
+  }
+ },
+ "clv": {
+  "n_predictions": 192,
+  "n_graded": 0
+ }
+}

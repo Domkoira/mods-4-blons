@@ -37,3 +37,14 @@ Ordering principle: fix what makes the pipeline's verdicts *trustworthy* first, 
 ## Pre-registered hypotheses (tracked from the ledger; never bet on until confirmed out of sample)
 
 H1 unproven-QB games, H2 large disagreement, H3 early-line lean CLV, H4 FPI shadow, **H5 EPA side when families split** (new), **H6 de-compressed disagreement** (new). Tags are written on every candidate. `edge.grade` evaluates each tag prospectively.
+
+
+## v1.2 updates (2026-12-17)
+
+- **P1-2 (G3).** The untouched holdout did not replicate H5 (θ5 −0.02). The EPA-vs-points split is therefore **not** a candidate replacement for G3 unless the prospective protocol supports it.
+- **P1-3 (compression).** H6 replicated on the holdout as replication evidence only (θ6 +0.057). The production posterior is unchanged until a prospective look supports H6 (protocol section 7).
+- **P1-6 done.** Ownership and pricing are verified (`08_operator_independence.md`), and unchecked books no longer count toward G1.
+- **P1-1 evidence.** De-vig choice matters only for moneylines (mean 1.4 pp EV shift, 3.2 pp for favourites > 80%). The stricter "EV > 0 under every method" variant of G5a remains a standards decision for the user.
+- **New P0-5.** Run `edge.snap` 30 min before each kickoff window (Thu, Sat, Sun early/late/night, Mon). Without it there is no own closing price, so no own-close CLV and no H5-CLV.
+- **New P1-8.** The `espnbet` Odds API key is ambiguous after 2025-12-01. Once the key is configured, compare its prices with `draftkings` and `thescorebet` for one week, then resolve its group.
+- **New P2-7.** Era effect: the model's information over the close was c = 0.27 (2002–15) against 0.13 (2018–26). That fits a market that has become more efficient. It is not a reason to tune anything. If the trend is reported by season, label it exploratory.

@@ -7,21 +7,37 @@ ones included, goes into a tamper-evident ledger **before kickoff**.
 > This directory is self-contained and unrelated to the Roblox project in the repository root. Consider
 > moving it to its own repository.
 
-## Current status (2026 Week 15–16, model v1.1.0)
+## Current status (2026 Week 15, model v1.2.1): prospective validation phase
 
-**NO QUALIFIED OPPORTUNITIES IDENTIFIED.** See `reports/2026-W15_report_v1.1.md`.
+**NO QUALIFIED OPPORTUNITIES IDENTIFIED.** See `reports/2026-W15_report_v1.2.1.md` and the research report `reports/research/2026-W15_research.md`.
 
-`reports/diagnostics/` holds the v1.1 pipeline diagnostic:
+v1.2 asks whether EDGE carries **measurable information beyond the closing market**. It does not try to produce more picks.
 
-1. `01_pipeline_audit.md`: 14 calculation defects plus timestamp findings, all fixed. None changed a verdict.
-2. `02_calculation_tests.md`: 254 unit tests.
-3. `03_root_cause.md`: the price is the binding constraint. With one operator, no price can beat the consensus, and the model's information beyond the close has a CI that includes 0.
-4. `04_odds_integration.md`
-5. `05_model_validation.md`: the two model families are not independent.
-6. `06_revised_funnel.md`
-7. `07_backlog.md`
+**H5/H6 pre-registration** (`reports/prereg/`)
+- The protocol, frozen evaluation code and tests are hashed into the ledger: seq 772, T0 = 2026-12-17 21:51:14 UTC.
+- Amendment 1 (seq 999) fixes a franchise-code join defect. It was recorded before any holdout or prospective estimand existed, and is disclosed as a deviation from the letter of section 12.
 
-Historical scans (`reports/2026-W15_report.md`, v1.0.1) are kept unchanged.
+**Untouched holdout** (2002–2015, n = 3738, run once, seq 1226)
+- **H5 not replicated:** θ5 = −0.02 ± 0.27.
+- **H6 replicated** (replication evidence only; a holdout cannot promote): θ6 = +0.057, one-sided 95% LB +0.019.
+- The model's overall information slope over the close was c = 0.27 (LB +0.14) in 2002–15, against 0.13 (CI includes 0) in 2018–26.
+
+**Prospective sample**
+- Every scan of record logs one `model_output` record per game: raw, family and calibrated margins, plus the consensus line with its timestamp.
+- Outcome-based power is low by design (protocol section 10). Line-movement endpoints are the fast signal.
+
+**Operator independence** (`reports/diagnostics/08_operator_independence.md`)
+- A book counts toward G1 only if its owner **and** odds supplier are verified.
+- Books sharing either one count once. Kambi-priced books are one source; FanDuel and Betfair are one source.
+- `espnbet` is unresolved since ESPN moved to DraftKings.
+
+**De-vig** (`reports/diagnostics/09_devig_diagnostics.md`)
+- The pre-specified rule keeps `power` for every market.
+- The method moves moneyline EV by about 1.4 pp, and spread/total EV by under 0.1 pp.
+
+**Still blocking G1:** only one operator group is reachable (ESPN = DraftKings). **The Odds API key still has to be saved** as a network secret (see "Weekly runbook").
+
+Diagnostics `reports/diagnostics/01`–`09`. Historical scans and reports (v1.0–v1.2.0) are kept unchanged.
 
 ## Design in one paragraph
 
@@ -94,24 +110,27 @@ market *leading*, not a stale price.
   of the market can only be measured prospectively, so scan early in the week.
 
 * **H4**: ESPN FPI (external, market-free) adds information. Logged as a shadow on every candidate since v1.1.
-* **H5**: when the EPA-only and points-only families split, the EPA side covers above 52.4%. Walk-forward
-  2018–26 showed 53.3% (n = 765), c +0.51 when split vs +0.05 when they agree. This is exploratory.
-* **H6**: the de-compressed disagreement (the line-explained part removed) is more informative. Walk-forward c is 0.15 vs 0.08.
+* **H5**: when the EPA-only and points-only families split, the model's deviation from the close is more informative. **Pre-registered** (`EDGE-PREREG-H5H6-v1`). The untouched 2002–15 holdout did **not** replicate it (θ5 −0.02 ± 0.27). The prospective test continues as frozen.
+* **H6**: the de-compressed disagreement (line-explained part removed with the frozen C2 map) is more informative. **Pre-registered.** It replicated on the holdout (θ6 +0.057, LB95 +0.019) as replication evidence only. Prospective decision at planned looks after the 2027, 2028 and 2029 seasons.
 
-To promote a hypothesis, the prospective (ledger-only) data must have a 90% CI lower bound for *c* above 0.
-Once promoted, it gets a new model version; it is never retro-fitted.
+For H1–H4, promotion requires prospective (ledger-only) data with a 90% CI lower bound for *c* above 0.
+H5 and H6 follow their protocol only: `python -m edge.prereg`, with planned looks, α/3 per look, and no early stopping.
+Once promoted, a hypothesis gets a new model version. It is never retro-fitted, and no gate uses it before then.
 
 ## Weekly runbook
 
 ```bash
 export NFL_EDGE_DATA=~/.cache/nfl-edge              # raw data cache (outside the repo)
 pip install pandas numpy pyarrow scipy scikit-learn pytest
-python -m pytest tests/                             # 254 calculation tests; must pass before any scan of record
+python -m pytest tests/                             # 302 tests; must pass before any scan of record
 python -m edge.scan --refresh --live --context --log --out reports/<season>-W<wk>_scan.json   # cadence: reports/diagnostics/04
 #   --live also appends every quote to ledger/lines/lines_<season>.jsonl (hash-chained line history)
 python -m edge.report reports/<...>_scan.json --out reports/<...>_report.md
 git add ledger reports && git commit -m "scan W<wk>" && git push   # before kickoff: external timestamp
+python -m edge.snap --hours 3                        # T-30 min before each kickoff window: own closing prices + availability
 python -m edge.grade                                # after games: append results, CLV, metrics
+python -m edge.weekly                               # research report: coverage, independence, funnel, calibration, H5/H6 (interim), CLV
+python -m edge.prereg --sample prospective          # interim H5/H6 (no decision); --look 1|2|3 only after 2027/28/29 seasons
 python -m edge.validate                             # re-run out-of-sample validation (monthly)
 python -m edge.model_validation                     # family independence, calibration, bands, push tables, drift
 python -m edge.diagnostics                          # revised funnel + attribution from the ledger
@@ -148,4 +167,5 @@ operator-independent consensus and push tables · `odds` operator registry and q
 staleness, skew, outlier and frozen-line checks · `lines` hash-chained line history · `scan` gates,
 diagnostics and failure attribution · `ledger` hash chain · `grade` settlement, CLV, ROI, Brier,
 calibration and drift · `report`, `validate`, `model_validation`, `diagnostics` markdown outputs ·
-`tests/` unit tests.
+`prereg` frozen H5/H6 evaluator · `holdout` one-shot historical holdout · `snap` price snapshots ·
+`weekly` research report · `devig_diag` pre-specified de-vig diagnostics · `tests/` unit tests.
