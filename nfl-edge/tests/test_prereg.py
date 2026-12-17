@@ -170,3 +170,21 @@ def test_clv_statistics_present_when_line_at_prediction_known():
 
 def test_model_code_sha_is_frozen_value():
     assert pr.model_code_sha() == pr.FROZEN_MODEL_CODE_SHA
+
+
+def test_frozen_hashes_follow_latest_amendment():
+    recs = [dict(record_type="preregistration", protocol_id=pr.PROTOCOL_ID, prereg_code_sha256="a", model_code_sha="m1"),
+            dict(record_type="preregistration_amendment", protocol_id=pr.PROTOCOL_ID, prereg_code_sha256="b",
+                 amendment_sha256="z", model_code_sha="m2")]
+    assert pr.frozen_hashes(recs[:1]) == {"prereg_code_sha256": "a", "model_code_sha": "m1"}
+    assert pr.frozen_hashes(recs)["prereg_code_sha256"] == "b" and pr.frozen_hashes(recs)["model_code_sha"] == "m2"
+
+
+def test_superseded_model_code_not_accepted():
+    for sha in pr.SUPERSEDED_MODEL_CODE_SHAS:
+        assert sha not in pr.accepted_model_shas([])
+
+
+def test_schedule_uses_franchise_codes():
+    from edge import data
+    assert data.FRANCHISE_CODES == {"STL": "LA", "SD": "LAC", "OAK": "LV"}

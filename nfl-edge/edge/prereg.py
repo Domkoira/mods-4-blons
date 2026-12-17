@@ -53,7 +53,11 @@ BREAKEVEN_MINUS110 = 110 / 210
 PROSPECTIVE_MIN_MODEL_VERSION = (1, 2, 0)
 FROZEN_PARAMS = {"half_life": 20, "offseason_gap": 12.0, "alpha_team": 16, "alpha_qb": 4,
                  "alpha_pts": 10, "use_qb": True, "garbage_weight": 1.0}
-FROZEN_MODEL_CODE_SHA = "1aa15b7bd882d8157b69f3af40c8ed6b4b43a35d97308b61aa897cc1f5bf9b7e"
+# Amendment 1 (protocol v1.1, reports/prereg/H5_H6_amendment_v1.1.md): franchise-code join fix in
+# edge/data.py and edge/pipeline.py.  The v1 model code (1aa15b7b...) is no longer accepted.
+PROTOCOL_VERSION = "1.1"
+FROZEN_MODEL_CODE_SHA = "6da13be08c1fd6db86eb245c36ee70948b01b95fad55320b2501272978ab527c"
+SUPERSEDED_MODEL_CODE_SHAS = ("1aa15b7bd882d8157b69f3af40c8ed6b4b43a35d97308b61aa897cc1f5bf9b7e",)
 EQUIVALENCE_TOL = 1e-9
 
 # In-sample discovery values (2018-2026 wk14).  Reference only: they are what the hypotheses
@@ -308,6 +312,18 @@ def _ver(v) -> tuple:
 def freeze_record(recs: list[dict]) -> dict | None:
     fr = [r for r in recs if r.get("record_type") == "preregistration" and r.get("protocol_id") == PROTOCOL_ID]
     return fr[0] if fr else None
+
+
+def frozen_hashes(recs: list[dict]) -> dict:
+    """File hashes in force: those of the latest amendment record, else of the preregistration record."""
+    keys = ("protocol_sha256", "amendment_sha256", "prereg_code_sha256", "holdout_code_sha256", "test_code_sha256",
+            "model_code_sha")
+    fr = freeze_record(recs)
+    if fr is None:
+        return {}
+    am = [r for r in recs if r.get("record_type") == "preregistration_amendment" and r.get("protocol_id") == PROTOCOL_ID]
+    src = am[-1] if am else fr
+    return {k: src.get(k) for k in keys if src.get(k) is not None}
 
 
 def accepted_model_shas(recs: list[dict]) -> set[str]:

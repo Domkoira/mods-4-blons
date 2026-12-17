@@ -33,6 +33,10 @@ def build_team_games(games: pd.DataFrame, pbp: pd.DataFrame, p: Params) -> pd.Da
     tg = tg.drop(columns=["home_team"]).merge(g, on="game_id", how="inner")
     tg["points"] = np.where(tg.posteam == tg.home_team, tg.home_score, tg.away_score)
     tg["home_sign"] = np.where(tg.neutral == 1, 0, np.where(tg.posteam == tg.home_team, 1, -1))
+    bad = tg[(tg.posteam != tg.home_team) & (tg.posteam != tg.away_team)]
+    if len(bad):
+        raise ValueError(f"team codes in play-by-play do not match the schedule for {bad.game_id.nunique()} games "
+                         f"(e.g. {bad.game_id.iloc[0]}: {bad.posteam.iloc[0]})")
     tg["inexp"] = (tg.career_db_before.fillna(0) < INEXPERIENCED_DB).astype(int)
     tg["t"] = time_index(tg.season, tg.week, p.offseason_gap)
     return tg[tg.points.notna()].reset_index(drop=True)
@@ -49,7 +53,7 @@ def walk_forward_features(games: pd.DataFrame, pbp: pd.DataFrame, p: Params,
                           data_tag: str = "") -> pd.DataFrame:
     content = (int(pd.util.hash_pandas_object(games[["game_id", "result", "home_qb_id", "away_qb_id", "spread_line"]].astype(str), index=False).sum()),
                len(pbp), str(pbp.game_id.iloc[-1]) if len(pbp) else "")
-    key = hashlib.sha1(repr((p.key(), first_season, data_tag, content)).encode()).hexdigest()[:16]
+    key = hashlib.sha1(repr((p.key(), first_season, data_tag, content, data.SCHEMA_VERSION)).encode()).hexdigest()[:16]
     cpath = CACHE / f"wf_{key}.pkl"
     if use_cache and cpath.exists():
         return pickle.loads(cpath.read_bytes())

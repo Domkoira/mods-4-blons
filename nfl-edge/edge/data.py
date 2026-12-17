@@ -19,6 +19,13 @@ INJ_URL = "https://github.com/nflverse/nflverse-data/releases/download/injuries/
 DEPTH_URL = "https://github.com/nflverse/nflverse-data/releases/download/depth_charts/depth_charts_{y}.parquet"
 
 FIRST_SEASON = 2016
+# nflverse play-by-play labels every season with the CURRENT franchise code (LA, LAC, LV), while
+# the schedule file uses the code of that season (STL to 2015, SD to 2016, OAK to 2019).  Ratings
+# are keyed by the play-by-play offense, so the schedule is normalised to franchise codes; a
+# relocated franchise keeps its history.  Before v1.2.1 this join silently failed for SD 2016 and
+# OAK 2016-19 (league-average ratings, opponent's points on home games).
+FRANCHISE_CODES = {"STL": "LA", "SD": "LAC", "OAK": "LV"}
+SCHEMA_VERSION = 2   # part of the walk-forward cache key; bump whenever a loader changes its output
 
 PBP_COLS = [
     "game_id", "season", "week", "season_type", "posteam", "defteam", "home_team",
@@ -38,6 +45,8 @@ def _fetch(url: str, dest: Path, refresh: bool = False) -> Path:
 def load_games(refresh: bool = False) -> pd.DataFrame:
     g = pd.read_csv(_fetch(GAMES_URL, DATA_DIR / "games.csv", refresh))
     g = g[g.season >= FIRST_SEASON].copy()
+    for c in ("home_team", "away_team"):
+        g[c] = g[c].replace(FRANCHISE_CODES)
     g["gameday"] = pd.to_datetime(g["gameday"])
     g["neutral"] = (g["location"] == "Neutral").astype(int)
     g["outdoor"] = g["roof"].isin(["outdoors", "open"]).astype(int)
