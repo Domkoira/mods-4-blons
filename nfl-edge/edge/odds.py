@@ -9,7 +9,7 @@ Every adapter returns rows:
 API at run time (not from a cached third-party file).  Raw responses are saved
 under $NFL_EDGE_DATA/odds_raw/ for audit.
 
-STATUS: the nflverse snapshot adapter is tested.  The ESPN, Action Network and
+STATUS: the nflverse snapshot and ESPN adapters are tested (2026-12-17).  The Action Network and
 The Odds API adapters are written against their documented/observed JSON shapes
 but could not be exercised from this sandbox (hosts not allowlisted when built).
 Each fails closed: on any parse problem it returns no quotes rather than guesses.
@@ -108,47 +108,68 @@ def from_the_odds_api(games: pd.DataFrame, api_key: str | None = None, regions="
     return pd.DataFrame(rows, columns=COLS)
 
 
-# ------------------------------------------------------------------ ESPN scoreboard (keyless, one book)
-def from_espn(games: pd.DataFrame, dates: str) -> pd.DataFrame:
-    """dates like '20261217-20261222'."""
+# ------------------------------------------------------------------ ESPN scoreboard (keyless; DraftKings feed)
+def _num(x):
+    if x is None:
+        return None
+    x = str(x).strip().lstrip("ou").replace("EVEN", "+100")
     try:
-        js = _get_json(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates={dates}", "espn")
-    except Exception as e:  # noqa: BLE001
-        print(f"[odds] ESPN unavailable: {e}")
-        return pd.DataFrame(columns=COLS)
-    look, ts, rows = _game_lookup(games), _now(), []
-    for ev in js.get("events", []):
+        return float(x)
+    except ValueError:
+        return None
+
+
+def from_espn(games: pd.DataFrame, season: int, weeks, seasontype: int = 2) -> pd.DataFrame:
+    """Current ('close') and opening prices per provider from ESPN's scoreboard (tested 2026-12-17).
+    Schema: competitions[0].odds[i].{provider.name, pointSpread|total|moneyline}.{home|away|over|under}.{close|open}.{line,odds}
+    Spread lines are the team's own handicap (home '+10' = home +10)."""
+    look, rows = _game_lookup(games), []
+    for wk in weeks:
         try:
-            comp = ev["competitions"][0]
-            teams = {c["homeAway"]: ESPN_ABBR_FIX.get(c["team"]["abbreviation"], c["team"]["abbreviation"]) for c in comp["competitors"]}
-            gid = look.get((teams["home"], teams["away"]))
-            if gid is None:
-                continue
-            for od in comp.get("odds", []):
-                book = od.get("provider", {}).get("name", "espn-provider")
-                base = dict(source="espn", book=book, fetched_utc=ts, book_updated_utc=None, game_id=gid, verified=True)
-                ho, ao = od.get("homeTeamOdds", {}), od.get("awayTeamOdds", {})
-                det = str(od.get("details", ""))  # e.g. "KC -3.5"; sign of od["spread"] is not trusted
-                fav, _, pts = det.rpartition(" ")
-                fav = ESPN_ABBR_FIX.get(fav, fav)
-                if fav in teams.values() and pts.lstrip("-").replace(".", "").isdigit() and ho.get("spreadOdds") and ao.get("spreadOdds"):
-                    home_line = abs(float(pts)) * (1 if fav == teams["home"] else -1)  # nflverse convention
-                    rows += [dict(base, market="spread", side="home", line=home_line, odds=ho["spreadOdds"]),
-                             dict(base, market="spread", side="away", line=home_line, odds=ao["spreadOdds"])]
-                if od.get("overUnder") is not None and od.get("overOdds") and od.get("underOdds"):
-                    rows += [dict(base, market="total", side="over", line=float(od["overUnder"]), odds=od["overOdds"]),
-                             dict(base, market="total", side="under", line=float(od["overUnder"]), odds=od["underOdds"])]
-                if ho.get("moneyLine") and ao.get("moneyLine"):
-                    rows += [dict(base, market="moneyline", side="home", line=None, odds=ho["moneyLine"]),
-                             dict(base, market="moneyline", side="away", line=None, odds=ao["moneyLine"])]
-        except (KeyError, TypeError, ValueError) as e:
-            print(f"[odds] ESPN parse skip: {e}")
-    return pd.DataFrame(rows, columns=COLS)
+            js = _get_json(f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype={seasontype}&week={wk}&dates={season}", f"espn_w{wk}")
+        except Exception as e:  # noqa: BLE001
+            print(f"[odds] ESPN week {wk} unavailable: {e}")
+            continue
+        ts = _now()
+        for ev in js.get("events", []):
+            try:
+                comp = ev["competitions"][0]
+                teams = {c["homeAway"]: ESPN_ABBR_FIX.get(c["team"]["abbreviation"], c["team"]["abbreviation"]) for c in comp["competitors"]}
+                gid = look.get((teams["home"], teams["away"]))
+                if gid is None:
+                    continue
+                for od in comp.get("odds", []):
+                    book = od.get("provider", {}).get("name", "espn-provider")
+                    base = dict(source="espn", book=book, fetched_utc=ts, book_updated_utc=None, game_id=gid, verified=True)
+                    ps, tt, ml = od.get("pointSpread", {}), od.get("total", {}), od.get("moneyline", {})
+                    for side in ("home", "away"):
+                        cl, op = ps.get(side, {}).get("close", {}), ps.get(side, {}).get("open", {})
+                        own, o = _num(cl.get("line")), _num(cl.get("odds"))
+                        if own is not None and o is not None:
+                            hl = -own if side == "home" else own          # -> nflverse home-margin convention
+                            oo = _num(op.get("line"))
+                            ol = None if oo is None else (-oo if side == "home" else oo)
+                            rows.append(dict(base, market="spread", side=side, line=hl, odds=o, open_line=ol, open_odds=_num(op.get("odds"))))
+                    for side in ("over", "under"):
+                        cl, op = tt.get(side, {}).get("close", {}), tt.get(side, {}).get("open", {})
+                        ln, o = _num(cl.get("line")), _num(cl.get("odds"))
+                        if ln is not None and o is not None:
+                            rows.append(dict(base, market="total", side=side, line=ln, odds=o, open_line=_num(op.get("line")), open_odds=_num(op.get("odds"))))
+                    for side in ("home", "away"):
+                        cl, op = ml.get(side, {}).get("close", {}), ml.get(side, {}).get("open", {})
+                        o = _num(cl.get("odds"))
+                        if o is not None:
+                            rows.append(dict(base, market="moneyline", side=side, line=None, odds=o, open_line=None, open_odds=_num(op.get("odds"))))
+            except (KeyError, TypeError, ValueError) as e:
+                print(f"[odds] ESPN parse skip: {e}")
+    return pd.DataFrame(rows, columns=COLS + ["open_line", "open_odds"])
 
 
 # ------------------------------------------------------------------ Action Network (keyless, multi-book)
 def from_action_network(games: pd.DataFrame, date: str, book_ids="15,30,68,69,71,75,76,79,123,972") -> pd.DataFrame:
-    """date like '20261220'.  Field names follow the public web API as commonly observed;
+    """NOTE 2026-12-17: api.actionnetwork.com answered 403 (CloudFront 'Request blocked') to this
+    client, i.e. the site refuses automated access; this adapter is kept but returns nothing then.
+    date like '20261220'.  Field names follow the public web API as commonly observed;
     book ids are kept as ids because the response does not reliably name them."""
     try:
         js = _get_json(f"https://api.actionnetwork.com/web/v1/scoreboard/nfl?period=game&bookIds={book_ids}&date={date}", "actionnetwork")

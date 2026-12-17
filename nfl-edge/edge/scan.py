@@ -281,6 +281,15 @@ def run(refresh=False, log=False, season=2026, now=None, quotes: pd.DataFrame | 
                         flags.append(("STALE_QUOTE", True, f"best quote last updated {lag:.0f} min before the freshest book: likely to move or be pulled"))
                 if cons.get("fair_source") != "sharp" and (ev_hat >= MIN_EV) and bool(best.verified):
                     flags.append(("NO_SHARP_ANCHOR", False, "no market-making book in consensus; fair price is a median of retail books"))
+                if "open_line" in mq and market in ("spread", "total"):
+                    oq = mq[(mq.side == sides[0]) & mq.open_line.notna()]
+                    if len(oq):
+                        move = float(oq.line.iloc[0] - oq.open_line.iloc[0])   # + = toward home / over
+                        against = move * (1 if k == 0 else -1) < 0             # market moved away from this side
+                        if abs(move) >= 3 and against and sign * delta > 0:
+                            flags.append(("MARKET_MOVED_AGAINST", True, f"line moved {move:+.1f} pts since open against this side: market priced information (often injury) after open"))
+                        elif abs(move) >= 1.5:
+                            flags.append(("LINE_MOVE", False, f"line moved {move:+.1f} pts since open ({oq.open_line.iloc[0]:+g} -> {oq.line.iloc[0]:+g})"))
                 if market == "total" and r.outdoor == 1:
                     flags.append(("WEATHER_UNKNOWN", False, "outdoor December game; wind/precip not in model"))
                 gates = dict(
@@ -329,6 +338,9 @@ HYPOTHESES = {
                             "vs 2018-25 c=0.05 (n=558): likely noise; tracked prospectively, never bet on until confirmed."),
     "H2_large_disagreement": ("When |model - market| >= 5 points on the spread, the model side covers > 52.4%. "
                               "2018-26: 55.4% for |Δ|>=6 (n=101, ~1.1σ): tracked prospectively."),
+    "H3_early_lean_clv": ("The model's lean against EARLY-week lines (first scan of the week) earns positive CLV to close. "
+                          "Motivation: W15 model-minus-open tracked 77% of the post-open move, but that is contaminated "
+                          "(model saw week-14 results the lookahead openers did not). Measured from first-scan records only."),
 }
 
 
@@ -358,7 +370,7 @@ if __name__ == "__main__":
         g, _ = prepare(2026, refresh=a.refresh)
         up = g[g.result.isna() & g.spread_line.notna()]
         d0, d1 = up.gameday.min().strftime("%Y%m%d"), up.gameday.max().strftime("%Y%m%d")
-        parts = [odds.from_espn(g, f"{d0}-{d1}"), odds.from_the_odds_api(g)]
+        parts = [odds.from_espn(g, 2026, sorted(up.week.unique())), odds.from_the_odds_api(g)]
         parts += [odds.from_action_network(g, d.strftime("%Y%m%d")) for d in sorted(up.gameday.unique())]
         q = pd.concat([p for p in parts if len(p)], ignore_index=True) if any(len(p) for p in parts) else None
         if q is None:

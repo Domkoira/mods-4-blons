@@ -94,12 +94,13 @@ def grade(refresh=True):
     return len(new)
 
 
-def _joined():
+def _joined(which="last"):
+    """which='last': scan of record (last pre-kickoff prediction); 'first': earliest scan (H3 / early CLV)."""
     recs = ledger.read()
     preds = pd.DataFrame([r for r in recs if r.get("record_type") == "prediction"])
-    if not preds.empty:  # scan of record = the LAST pre-kickoff prediction per game-market-side
+    if not preds.empty:
         preds = preds[pd.to_datetime(preds.logged_utc) < pd.to_datetime(preds.kickoff_utc)]
-        preds = preds.sort_values("seq").drop_duplicates(["game_id", "market", "side"], keep="last")
+        preds = preds.sort_values("seq").drop_duplicates(["game_id", "market", "side"], keep=which)
     res = pd.DataFrame([r for r in recs if r.get("record_type") == "result"])
     if preds.empty or res.empty:
         return preds, pd.DataFrame()
@@ -169,6 +170,10 @@ def evaluate():
                        brier_model_minus_consensus=(b["model_raw"]["brier"] - b["consensus"]["brier"]) if b else None,
                        lean_clv=float(l.clv_ev.mean()) if len(l) else None))
     rep["weekly_drift"] = wk
+    _, early = _joined("first")
+    if not early.empty:
+        el = early.sort_values("ev_model_raw", ascending=False).drop_duplicates(["game_id", "market"])
+        rep["H3_early_scan_model_lean_clv"] = {m: roi(x) for m, x in el.groupby("market")}
     # pre-registered hypotheses
     if "hypotheses" in j:
         hyp = {}

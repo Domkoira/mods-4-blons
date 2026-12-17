@@ -1,6 +1,6 @@
 {
  "meta": {
-  "run_utc": "2026-12-17T20:28:03+00:00",
+  "run_utc": "2026-12-17T20:31:11+00:00",
   "model_version": "v1.0.1-2026W15",
   "params": {
    "half_life": 20,
@@ -94,9 +94,9 @@
    "pbp_2026_sha": "5a37fbd716c2733c"
   },
   "quote_sources": [
-   "nflverse/nfldata games.csv"
+   "espn"
   ],
-  "any_verified_quotes": false,
+  "any_verified_quotes": true,
   "n_candidates": 192
  },
  "candidates": [
@@ -115,10 +115,10 @@
    "market": "spread",
    "side": "home",
    "selection": "LAC +10",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -112.0,
    "line": -10.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -10.0,
    "consensus_fair": 0.5058218175657786,
    "n_books": 1,
@@ -156,6 +156,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line -10"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -12.5 pts since open (+2.5 -> -10)"
     }
    ],
    "hypotheses": []
@@ -175,10 +180,10 @@
    "market": "spread",
    "side": "away",
    "selection": "SF -10",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -107.0,
    "line": -10.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -10.0,
    "consensus_fair": 0.4941781824342214,
    "n_books": 1,
@@ -216,6 +221,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line -10"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -12.5 pts since open (+2.5 -> -10)"
     }
    ],
    "hypotheses": []
@@ -235,10 +245,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 50.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -114.0,
    "line": 50.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 50.5,
    "consensus_fair": 0.5092825998442165,
    "n_books": 1,
@@ -271,6 +281,11 @@
      "code": "PRICES_INTERNALLY_INCONSISTENT",
      "blocking": true,
      "detail": "moneyline implies home margin -12.7 vs spread -10.0 (z=-2.3); quotes likely from different times \u2014 at least one is stale"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +3.0 pts since open (+47.5 -> +50.5)"
     }
    ],
    "hypotheses": []
@@ -290,10 +305,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 50.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -106.0,
    "line": 50.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 50.5,
    "consensus_fair": 0.49071740015578347,
    "n_books": 1,
@@ -326,6 +341,11 @@
      "code": "PRICES_INTERNALLY_INCONSISTENT",
      "blocking": true,
      "detail": "moneyline implies home margin -12.7 vs spread -10.0 (z=-2.3); quotes likely from different times \u2014 at least one is stale"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +3.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -345,20 +365,20 @@
    "market": "moneyline",
    "side": "home",
    "selection": "LAC ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
-   "odds": 436.0,
+   "book": "espn|DraftKings",
+   "odds": 434.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.15927773959681316,
+   "consensus_fair": 0.15980519033422144,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.21679571088558197,
-   "ev_model_raw": 0.16202501034671946,
-   "p_posterior_win": 0.16169136566013273,
+   "ev_model_raw": 0.15768909612900772,
+   "p_posterior_win": 0.16220000954541716,
    "p_push": 0.0,
-   "ev_posterior": -0.13333428006168846,
-   "ev_conservative": -0.14627131576108143,
+   "ev_posterior": -0.13385194902747244,
+   "ev_conservative": -0.1466402836152575,
    "variant_pass_share": 0.0,
    "disagreement": -0.3097191094676699,
    "breakeven_disagreement": NaN,
@@ -405,20 +425,20 @@
    "market": "moneyline",
    "side": "away",
    "selection": "SF ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
-   "odds": -582.0,
+   "book": "espn|DraftKings",
+   "odds": -580.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.8407222604031869,
+   "consensus_fair": 0.8401948096657785,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.783204289114418,
-   "ev_model_raw": -0.0822245271889466,
-   "p_posterior_win": 0.8383086343398672,
+   "ev_model_raw": -0.08176048862447538,
+   "p_posterior_win": 0.8377999904545829,
    "p_push": 0.0,
-   "ev_posterior": -0.017652081409296416,
-   "ev_conservative": -0.014823742963963105,
+   "ev_posterior": -0.017751735329109647,
+   "ev_conservative": -0.014944016253914727,
    "variant_pass_share": 0.0,
    "disagreement": 0.3097191094676699,
    "breakeven_disagreement": NaN,
@@ -465,10 +485,10 @@
    "market": "spread",
    "side": "home",
    "selection": "PHI +11.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -111.0,
    "line": -11.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -11.5,
    "consensus_fair": 0.5034929280553112,
    "n_books": 1,
@@ -501,6 +521,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "PHI: Joe Milton III <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -13.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": [
@@ -522,10 +547,10 @@
    "market": "spread",
    "side": "away",
    "selection": "SEA -11.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -108.0,
    "line": -11.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -11.5,
    "consensus_fair": 0.4965070719446888,
    "n_books": 1,
@@ -558,6 +583,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "PHI: Joe Milton III <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -13.0 pts since open (+1.5 -> -11.5)"
     }
    ],
    "hypotheses": []
@@ -577,10 +607,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 38.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -115.0,
    "line": 38.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 38.5,
    "consensus_fair": 0.5116044544982122,
    "n_books": 1,
@@ -615,6 +645,11 @@
      "detail": "PHI: Joe Milton III <250 career dropbacks; model QB effect is mostly prior, market has more info"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -5.0 pts since open (+43.5 -> +38.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -637,10 +672,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 38.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -105.0,
    "line": 38.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 38.5,
    "consensus_fair": 0.48839554550178776,
    "n_books": 1,
@@ -675,6 +710,11 @@
      "detail": "PHI: Joe Milton III <250 career dropbacks; model QB effect is mostly prior, market has more info"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -5.0 pts since open (+43.5 -> +38.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -697,20 +737,20 @@
    "market": "moneyline",
    "side": "home",
    "selection": "PHI ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
-   "odds": 474.0,
+   "book": "espn|DraftKings",
+   "odds": 476.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.1458533517382443,
+   "consensus_fair": 0.14567246227955416,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.19760438237019695,
-   "ev_model_raw": 0.1342491548049305,
-   "p_posterior_win": 0.1480218653769104,
+   "ev_model_raw": 0.13820124245233445,
+   "p_posterior_win": 0.14784739938136712,
    "p_push": 0.0,
-   "ev_posterior": -0.15035449273653423,
-   "ev_conservative": -0.16280176102247756,
+   "ev_posterior": -0.14839897956332537,
+   "ev_conservative": -0.16092661726976798,
    "variant_pass_share": 0.0,
    "disagreement": 0.30740913011739757,
    "breakeven_disagreement": NaN,
@@ -752,20 +792,20 @@
    "market": "moneyline",
    "side": "away",
    "selection": "SEA ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -650.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.8541466482617557,
+   "consensus_fair": 0.8543275377204458,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.802395617629803,
    "ev_model_raw": -0.07415890273484271,
-   "p_posterior_win": 0.8519781346230896,
+   "p_posterior_win": 0.8521526006186328,
    "p_push": 0.0,
-   "ev_posterior": -0.01694830620412749,
-   "ev_conservative": -0.01444617508258969,
+   "ev_posterior": -0.016746999286192943,
+   "ev_conservative": -0.01423745647640881,
    "variant_pass_share": 0.0,
    "disagreement": -0.30740913011739757,
    "breakeven_disagreement": NaN,
@@ -807,10 +847,10 @@
    "market": "spread",
    "side": "home",
    "selection": "BUF -3",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 3.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.0,
    "consensus_fair": 0.5011642822767809,
    "n_books": 1,
@@ -856,10 +896,10 @@
    "market": "spread",
    "side": "away",
    "selection": "CHI +3",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": 3.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.0,
    "consensus_fair": 0.4988357177232191,
    "n_books": 1,
@@ -905,10 +945,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 56.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -114.0,
    "line": 56.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 56.5,
    "consensus_fair": 0.5104809787810137,
    "n_books": 1,
@@ -938,6 +978,11 @@
    },
    "flags": [
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +5.0 pts since open (+51.5 -> +56.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -960,10 +1005,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 56.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -105.0,
    "line": 56.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 56.5,
    "consensus_fair": 0.48951902121898627,
    "n_books": 1,
@@ -984,7 +1029,7 @@
     "G3_estimate": true,
     "G4_positive_ev": false,
     "G5_robust": false,
-    "G6_adversarial": true
+    "G6_adversarial": false
    },
    "status": "REJECTED",
    "data_fingerprint": {
@@ -992,6 +1037,11 @@
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
    "flags": [
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +5.0 pts since open against this side: market priced information (often injury) after open"
+    },
     {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
@@ -1015,10 +1065,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "BUF ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -160.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.5968108568769007,
    "n_books": 1,
@@ -1064,10 +1114,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "CHI ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 135.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.4031891431230993,
    "n_books": 1,
@@ -1113,10 +1163,10 @@
    "market": "spread",
    "side": "home",
    "selection": "WAS -5.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -108.0,
    "line": 5.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 5.5,
    "consensus_fair": 0.4965070719446892,
    "n_books": 1,
@@ -1149,6 +1199,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 5.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+3.5 -> +5.5)"
     }
    ],
    "hypotheses": []
@@ -1168,10 +1223,10 @@
    "market": "spread",
    "side": "away",
    "selection": "ATL +5.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -111.0,
    "line": 5.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 5.5,
    "consensus_fair": 0.5034929280553109,
    "n_books": 1,
@@ -1204,6 +1259,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 5.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+3.5 -> +5.5)"
     }
    ],
    "hypotheses": []
@@ -1223,10 +1283,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -107.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.4941781824342219,
    "n_books": 1,
@@ -1247,7 +1307,7 @@
     "G3_estimate": true,
     "G4_positive_ev": false,
     "G5_robust": false,
-    "G6_adversarial": true
+    "G6_adversarial": false
    },
    "status": "REJECTED",
    "data_fingerprint": {
@@ -1255,6 +1315,11 @@
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
    "flags": [
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -5.0 pts since open against this side: market priced information (often injury) after open"
+    },
     {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
@@ -1278,10 +1343,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -112.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.505821817565778,
    "n_books": 1,
@@ -1311,6 +1376,11 @@
    },
    "flags": [
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -5.0 pts since open (+46.5 -> +41.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -1333,20 +1403,20 @@
    "market": "moneyline",
    "side": "home",
    "selection": "WAS ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
-   "odds": -254.0,
+   "book": "espn|DraftKings",
+   "odds": -250.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.7009990620890798,
+   "consensus_fair": 0.6977212733366348,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.6587960058591313,
-   "ev_model_raw": -0.0818354878971162,
-   "p_posterior_win": 0.6990730915952312,
+   "ev_model_raw": -0.07768559179721618,
+   "p_posterior_win": 0.6959392384027442,
    "p_push": 0.0,
-   "ev_posterior": -0.025701281792473052,
-   "ev_conservative": -0.023017055198684078,
+   "ev_posterior": -0.025685066236158183,
+   "ev_conservative": -0.02319021732871135,
    "variant_pass_share": 0.0,
    "disagreement": -0.11009425846530796,
    "breakeven_disagreement": NaN,
@@ -1388,20 +1458,20 @@
    "market": "moneyline",
    "side": "away",
    "selection": "ATL ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
-   "odds": 209.0,
+   "book": "espn|DraftKings",
+   "odds": 206.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.2990009379109202,
+   "consensus_fair": 0.3022787266633652,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.34120399414086866,
-   "ev_model_raw": 0.05432034189528412,
-   "p_posterior_win": 0.30092690840476877,
+   "ev_model_raw": 0.04408422207105811,
+   "p_posterior_win": 0.3040607615972558,
    "p_push": 0.0,
-   "ev_posterior": -0.0701358530292645,
-   "ev_conservative": -0.07608710185525669,
+   "ev_posterior": -0.0695740695123972,
+   "ev_conservative": -0.07502709641010252,
    "variant_pass_share": 0.0,
    "disagreement": 0.11009425846530796,
    "breakeven_disagreement": NaN,
@@ -1443,10 +1513,10 @@
    "market": "spread",
    "side": "home",
    "selection": "PIT -2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -115.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.512811576814595,
    "n_books": 1,
@@ -1479,6 +1549,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 2.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +5.0 pts since open (-2.5 -> +2.5)"
     }
    ],
    "hypotheses": []
@@ -1498,10 +1573,10 @@
    "market": "spread",
    "side": "away",
    "selection": "BAL +2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -104.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.487188423185405,
    "n_books": 1,
@@ -1534,6 +1609,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 2.5"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +5.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -1553,10 +1633,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 39.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -114.0,
    "line": 39.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 39.5,
    "consensus_fair": 0.5104809787810137,
    "n_books": 1,
@@ -1577,7 +1657,7 @@
     "G3_estimate": true,
     "G4_positive_ev": false,
     "G5_robust": false,
-    "G6_adversarial": true
+    "G6_adversarial": false
    },
    "status": "REJECTED",
    "data_fingerprint": {
@@ -1585,6 +1665,11 @@
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
    "flags": [
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -6.0 pts since open against this side: market priced information (often injury) after open"
+    },
     {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
@@ -1608,10 +1693,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 39.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -105.0,
    "line": 39.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 39.5,
    "consensus_fair": 0.48951902121898627,
    "n_books": 1,
@@ -1641,6 +1726,11 @@
    },
    "flags": [
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -6.0 pts since open (+45.5 -> +39.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -1663,10 +1753,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "PIT ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -136.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.5566883204795681,
    "n_books": 1,
@@ -1718,10 +1808,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "BAL ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 115.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.44331167952043193,
    "n_books": 1,
@@ -1773,10 +1863,10 @@
    "market": "spread",
    "side": "home",
    "selection": "CAR +3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": -3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -3.5,
    "consensus_fair": 0.5011642822767809,
    "n_books": 1,
@@ -1822,10 +1912,10 @@
    "market": "spread",
    "side": "away",
    "selection": "CIN -3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": -3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -3.5,
    "consensus_fair": 0.4988357177232191,
    "n_books": 1,
@@ -1871,10 +1961,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 55.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -118.0,
    "line": 55.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 55.5,
    "consensus_fair": 0.5198094094559988,
    "n_books": 1,
@@ -1904,6 +1994,11 @@
    },
    "flags": [
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +8.0 pts since open (+47.5 -> +55.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -1926,10 +2021,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 55.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -101.0,
    "line": 55.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 55.5,
    "consensus_fair": 0.48019059054400115,
    "n_books": 1,
@@ -1950,7 +2045,7 @@
     "G3_estimate": true,
     "G4_positive_ev": false,
     "G5_robust": false,
-    "G6_adversarial": true
+    "G6_adversarial": false
    },
    "status": "REJECTED",
    "data_fingerprint": {
@@ -1958,6 +2053,11 @@
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
    "flags": [
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +8.0 pts since open against this side: market priced information (often injury) after open"
+    },
     {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
@@ -1981,10 +2081,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "CAR ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 164.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.355466893073013,
    "n_books": 1,
@@ -2030,10 +2130,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "CIN ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -196.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.6445331069269871,
    "n_books": 1,
@@ -2079,10 +2179,10 @@
    "market": "spread",
    "side": "home",
    "selection": "NYG -3",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -101.0,
    "line": 3.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.0,
    "consensus_fair": 0.4790984587231071,
    "n_books": 1,
@@ -2110,7 +2210,13 @@
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -1.5 pts since open (+4.5 -> +3)"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -2128,10 +2234,10 @@
    "market": "spread",
    "side": "away",
    "selection": "CLE +3",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -119.0,
    "line": 3.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.0,
    "consensus_fair": 0.5209015412768929,
    "n_books": 1,
@@ -2159,7 +2265,13 @@
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -1.5 pts since open (+4.5 -> +3)"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -2177,10 +2289,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -106.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.4918488865136358,
    "n_books": 1,
@@ -2232,10 +2344,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -113.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.5081511134863642,
    "n_books": 1,
@@ -2287,10 +2399,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "NYG ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -150.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.5803851249022484,
    "n_books": 1,
@@ -2336,10 +2448,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "CLE ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 126.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.41961487509775164,
    "n_books": 1,
@@ -2385,10 +2497,10 @@
    "market": "spread",
    "side": "home",
    "selection": "TEN +1.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -113.0,
    "line": -1.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -1.5,
    "consensus_fair": 0.5081511134863645,
    "n_books": 1,
@@ -2434,10 +2546,10 @@
    "market": "spread",
    "side": "away",
    "selection": "IND -1.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -106.0,
    "line": -1.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -1.5,
    "consensus_fair": 0.49184888651363545,
    "n_books": 1,
@@ -2483,10 +2595,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 48.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -105.0,
    "line": 48.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 48.5,
    "consensus_fair": 0.4883955455017882,
    "n_books": 1,
@@ -2538,10 +2650,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 48.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -115.0,
    "line": 48.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 48.5,
    "consensus_fair": 0.5116044544982118,
    "n_books": 1,
@@ -2593,10 +2705,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "TEN ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -104.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.4894430710674254,
    "n_books": 1,
@@ -2642,10 +2754,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "IND ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -113.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.5105569289325746,
    "n_books": 1,
@@ -2691,10 +2803,10 @@
    "market": "spread",
    "side": "home",
    "selection": "HOU -3",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -106.0,
    "line": 3.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.0,
    "consensus_fair": 0.4907174001557838,
    "n_books": 1,
@@ -2746,10 +2858,10 @@
    "market": "spread",
    "side": "away",
    "selection": "JAX +3",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -114.0,
    "line": 3.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.0,
    "consensus_fair": 0.5092825998442162,
    "n_books": 1,
@@ -2801,10 +2913,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 42.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -113.0,
    "line": 42.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 42.5,
    "consensus_fair": 0.5081511134863645,
    "n_books": 1,
@@ -2856,10 +2968,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 42.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -106.0,
    "line": 42.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 42.5,
    "consensus_fair": 0.49184888651363545,
    "n_books": 1,
@@ -2911,10 +3023,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "HOU ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -161.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.598465595987788,
    "n_books": 1,
@@ -2966,10 +3078,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "JAX ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 136.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.40153440401221197,
    "n_books": 1,
@@ -3021,10 +3133,10 @@
    "market": "spread",
    "side": "home",
    "selection": "GB -13.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": 13.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 13.5,
    "consensus_fair": 0.4988357177232194,
    "n_books": 1,
@@ -3062,6 +3174,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 13.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +3.0 pts since open (+10.5 -> +13.5)"
     }
    ],
    "hypotheses": [
@@ -3083,10 +3200,10 @@
    "market": "spread",
    "side": "away",
    "selection": "MIA +13.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 13.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 13.5,
    "consensus_fair": 0.5011642822767806,
    "n_books": 1,
@@ -3124,6 +3241,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 13.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +3.0 pts since open (+10.5 -> +13.5)"
     }
    ],
    "hypotheses": []
@@ -3143,10 +3265,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 42.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -111.0,
    "line": 42.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 42.5,
    "consensus_fair": 0.5034929280553112,
    "n_books": 1,
@@ -3181,6 +3303,11 @@
      "detail": "MIA: Kyle McCord <250 career dropbacks; model QB effect is mostly prior, market has more info"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -3.0 pts since open (+45.5 -> +42.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -3203,10 +3330,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 42.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -108.0,
    "line": 42.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 42.5,
    "consensus_fair": 0.4965070719446888,
    "n_books": 1,
@@ -3241,6 +3368,11 @@
      "detail": "MIA: Kyle McCord <250 career dropbacks; model QB effect is mostly prior, market has more info"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -3.0 pts since open (+45.5 -> +42.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -3263,20 +3395,20 @@
    "market": "moneyline",
    "side": "home",
    "selection": "GB ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -870.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.8856541499113642,
+   "consensus_fair": 0.8855987712869526,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.8749745163692638,
    "ev_model_raw": -0.024453700140016132,
-   "p_posterior_win": 0.8851679726034701,
+   "p_posterior_win": 0.8851150157603964,
    "p_push": 0.0,
-   "ev_posterior": -0.013088582269694143,
-   "ev_conservative": -0.012546522512616912,
+   "ev_posterior": -0.013147626106224608,
+   "ev_conservative": -0.012608266496156179,
    "variant_pass_share": 0.0,
    "disagreement": 1.6345549302082603,
    "breakeven_disagreement": NaN,
@@ -3323,20 +3455,20 @@
    "market": "moneyline",
    "side": "away",
    "selection": "MIA ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
-   "odds": 598.0,
+   "book": "espn|DraftKings",
+   "odds": 597.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.11434585008863585,
+   "consensus_fair": 0.11440122871304736,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.12502548363073618,
-   "ev_model_raw": -0.12732212425746137,
-   "p_posterior_win": 0.11483202739652987,
+   "ev_model_raw": -0.12857237909376884,
+   "p_posterior_win": 0.11488498423960358,
    "p_push": 0.0,
-   "ev_posterior": -0.19847244877222148,
-   "ev_conservative": -0.2018659663813217,
+   "ev_posterior": -0.19925165984996307,
+   "ev_conservative": -0.20262343587005993,
    "variant_pass_share": 0.0,
    "disagreement": -1.6345549302082603,
    "breakeven_disagreement": NaN,
@@ -3383,10 +3515,10 @@
    "market": "spread",
    "side": "home",
    "selection": "TB -6.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -113.0,
    "line": 6.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 6.5,
    "consensus_fair": 0.5081511134863645,
    "n_books": 1,
@@ -3414,7 +3546,13 @@
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +3.0 pts since open (+3.5 -> +6.5)"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -3432,10 +3570,10 @@
    "market": "spread",
    "side": "away",
    "selection": "NO +6.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -106.0,
    "line": 6.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 6.5,
    "consensus_fair": 0.49184888651363545,
    "n_books": 1,
@@ -3456,14 +3594,20 @@
     "G3_estimate": true,
     "G4_positive_ev": false,
     "G5_robust": false,
-    "G6_adversarial": true
+    "G6_adversarial": false
    },
    "status": "REJECTED",
    "data_fingerprint": {
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +3.0 pts since open against this side: market priced information (often injury) after open"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -3481,10 +3625,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 42.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -114.0,
    "line": 42.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 42.5,
    "consensus_fair": 0.5104809787810137,
    "n_books": 1,
@@ -3505,7 +3649,7 @@
     "G3_estimate": true,
     "G4_positive_ev": false,
     "G5_robust": false,
-    "G6_adversarial": true
+    "G6_adversarial": false
    },
    "status": "REJECTED",
    "data_fingerprint": {
@@ -3513,6 +3657,11 @@
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
    "flags": [
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -3.0 pts since open against this side: market priced information (often injury) after open"
+    },
     {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
@@ -3536,10 +3685,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 42.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -105.0,
    "line": 42.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 42.5,
    "consensus_fair": 0.48951902121898627,
    "n_books": 1,
@@ -3569,6 +3718,11 @@
    },
    "flags": [
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -3.0 pts since open (+45.5 -> +42.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -3591,20 +3745,20 @@
    "market": "moneyline",
    "side": "home",
    "selection": "TB ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
-   "odds": -333.0,
+   "book": "espn|DraftKings",
+   "odds": -334.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.7541395721265164,
+   "consensus_fair": 0.7544865453122046,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.6449236184633091,
-   "ev_model_raw": -0.1614056252414029,
-   "p_posterior_win": 0.749520239645194,
+   "ev_model_raw": -0.16198547780516123,
+   "p_posterior_win": 0.7498549777143639,
    "p_push": 0.0,
-   "ev_posterior": -0.025398607308201288,
-   "ev_conservative": -0.019392087895550997,
+   "ev_posterior": -0.025637543928042128,
+   "ev_conservative": -0.019619279444620413,
    "variant_pass_share": 0.0,
    "disagreement": -1.6042583451743662,
    "breakeven_disagreement": NaN,
@@ -3640,20 +3794,20 @@
    "market": "moneyline",
    "side": "away",
    "selection": "NO ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 269.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.2458604278734836,
+   "consensus_fair": 0.2455134546877954,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.35507638153669085,
    "ev_model_raw": 0.31023184787038927,
-   "p_posterior_win": 0.250479760354806,
+   "p_posterior_win": 0.25014502228563607,
    "p_push": 0.0,
-   "ev_posterior": -0.07572968429076588,
-   "ev_conservative": -0.0927750211468451,
+   "ev_posterior": -0.07696486776600298,
+   "ev_conservative": -0.09405535220203498,
    "variant_pass_share": 0.0,
    "disagreement": 1.6042583451743662,
    "breakeven_disagreement": NaN,
@@ -3689,10 +3843,10 @@
    "market": "spread",
    "side": "home",
    "selection": "ARI +5.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": -5.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -5.5,
    "consensus_fair": 0.5011642822767809,
    "n_books": 1,
@@ -3730,6 +3884,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "ARI: Kedon Slovis <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -4.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": [
@@ -3751,10 +3910,10 @@
    "market": "spread",
    "side": "away",
    "selection": "NYJ -5.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": -5.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -5.5,
    "consensus_fair": 0.4988357177232191,
    "n_books": 1,
@@ -3792,6 +3951,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "ARI: Kedon Slovis <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -4.0 pts since open (-1.5 -> -5.5)"
     }
    ],
    "hypotheses": []
@@ -3811,10 +3975,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.5011642822767809,
    "n_books": 1,
@@ -3852,6 +4016,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "ARI: Kedon Slovis <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+41.5 -> +43.5)"
     }
    ],
    "hypotheses": []
@@ -3871,10 +4040,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.4988357177232191,
    "n_books": 1,
@@ -3912,6 +4081,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "ARI: Kedon Slovis <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+41.5 -> +43.5)"
     }
    ],
    "hypotheses": []
@@ -3931,10 +4105,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "ARI ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 199.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.3105588146204829,
    "n_books": 1,
@@ -3991,10 +4165,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "NYJ ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -240.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.689441185379517,
    "n_books": 1,
@@ -4051,10 +4225,10 @@
    "market": "spread",
    "side": "home",
    "selection": "LA -3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -102.0,
    "line": 3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.5,
    "consensus_fair": 0.48252437274010396,
    "n_books": 1,
@@ -4082,7 +4256,13 @@
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (+5.5 -> +3.5)"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -4100,10 +4280,10 @@
    "market": "spread",
    "side": "away",
    "selection": "DAL +3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -117.0,
    "line": 3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.5,
    "consensus_fair": 0.517475627259896,
    "n_books": 1,
@@ -4131,7 +4311,13 @@
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (+5.5 -> +3.5)"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -4149,10 +4335,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 51.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -112.0,
    "line": 51.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 51.5,
    "consensus_fair": 0.5058218175657786,
    "n_books": 1,
@@ -4198,10 +4384,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 51.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -107.0,
    "line": 51.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 51.5,
    "consensus_fair": 0.4941781824342214,
    "n_books": 1,
@@ -4247,10 +4433,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "LA ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -188.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.6352065964142831,
    "n_books": 1,
@@ -4296,10 +4482,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "DAL ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 158.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.3647934035857169,
    "n_books": 1,
@@ -4345,10 +4531,10 @@
    "market": "spread",
    "side": "home",
    "selection": "LV +7",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -120.0,
    "line": -7.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -7.0,
    "consensus_fair": 0.5232290461518814,
    "n_books": 1,
@@ -4381,6 +4567,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "LV: Fernando Mendoza <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.5 pts since open (-4.5 -> -7)"
     }
    ],
    "hypotheses": []
@@ -4400,10 +4591,10 @@
    "market": "spread",
    "side": "away",
    "selection": "DEN -7",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 100.0,
    "line": -7.0,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -7.0,
    "consensus_fair": 0.47677095384811863,
    "n_books": 1,
@@ -4436,6 +4627,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "LV: Fernando Mendoza <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.5 pts since open (-4.5 -> -7)"
     }
    ],
    "hypotheses": [
@@ -4457,10 +4653,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 45.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -106.0,
    "line": 45.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 45.5,
    "consensus_fair": 0.4918488865136358,
    "n_books": 1,
@@ -4493,6 +4689,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "LV: Fernando Mendoza <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +4.0 pts since open (+41.5 -> +45.5)"
     }
    ],
    "hypotheses": []
@@ -4512,10 +4713,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 45.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -113.0,
    "line": 45.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 45.5,
    "consensus_fair": 0.5081511134863642,
    "n_books": 1,
@@ -4548,6 +4749,11 @@
      "code": "UNPROVEN_QB",
      "blocking": true,
      "detail": "LV: Fernando Mendoza <250 career dropbacks; model QB effect is mostly prior, market has more info"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +4.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -4567,10 +4773,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "LV ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 252.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.2591689421464253,
    "n_books": 1,
@@ -4622,10 +4828,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "DEN ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -310.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.7408310578535747,
    "n_books": 1,
@@ -4677,10 +4883,10 @@
    "market": "spread",
    "side": "home",
    "selection": "MIN -4.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -102.0,
    "line": 4.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 4.5,
    "consensus_fair": 0.48252437274010396,
    "n_books": 1,
@@ -4708,7 +4914,13 @@
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +6.0 pts since open (-1.5 -> +4.5)"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -4726,10 +4938,10 @@
    "market": "spread",
    "side": "away",
    "selection": "DET +4.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -117.0,
    "line": 4.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 4.5,
    "consensus_fair": 0.517475627259896,
    "n_books": 1,
@@ -4750,14 +4962,20 @@
     "G3_estimate": true,
     "G4_positive_ev": false,
     "G5_robust": false,
-    "G6_adversarial": true
+    "G6_adversarial": false
    },
    "status": "REJECTED",
    "data_fingerprint": {
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +6.0 pts since open against this side: market priced information (often injury) after open"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -4775,10 +4993,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 44.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -114.0,
    "line": 44.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 44.5,
    "consensus_fair": 0.5104809787810137,
    "n_books": 1,
@@ -4806,7 +5024,13 @@
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (+46.5 -> +44.5)"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -4824,10 +5048,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 44.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -105.0,
    "line": 44.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 44.5,
    "consensus_fair": 0.48951902121898627,
    "n_books": 1,
@@ -4855,7 +5079,13 @@
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (+46.5 -> +44.5)"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -4873,10 +5103,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "MIN ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -215.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.6653351366151317,
    "n_books": 1,
@@ -4922,10 +5152,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "DET ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 179.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.33466486338486834,
    "n_books": 1,
@@ -4971,10 +5201,10 @@
    "market": "spread",
    "side": "home",
    "selection": "KC -10.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 10.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 10.5,
    "consensus_fair": 0.5011642822767809,
    "n_books": 1,
@@ -5002,7 +5232,13 @@
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +8.0 pts since open (+2.5 -> +10.5)"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -5020,10 +5256,10 @@
    "market": "spread",
    "side": "away",
    "selection": "NE +10.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": 10.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 10.5,
    "consensus_fair": 0.4988357177232191,
    "n_books": 1,
@@ -5044,14 +5280,20 @@
     "G3_estimate": true,
     "G4_positive_ev": false,
     "G5_robust": false,
-    "G6_adversarial": true
+    "G6_adversarial": false
    },
    "status": "REJECTED",
    "data_fingerprint": {
     "games_csv_sha": "d160362441e1938f",
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
-   "flags": [],
+   "flags": [
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +8.0 pts since open against this side: market priced information (often injury) after open"
+    }
+   ],
    "hypotheses": []
   },
   {
@@ -5069,10 +5311,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 37.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 37.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 37.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -5093,7 +5335,7 @@
     "G3_estimate": true,
     "G4_positive_ev": false,
     "G5_robust": false,
-    "G6_adversarial": true
+    "G6_adversarial": false
    },
    "status": "REJECTED",
    "data_fingerprint": {
@@ -5101,6 +5343,11 @@
     "pbp_2026_sha": "5a37fbd716c2733c"
    },
    "flags": [
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -8.0 pts since open against this side: market priced information (often injury) after open"
+    },
     {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
@@ -5124,10 +5371,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 37.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 37.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 37.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -5157,6 +5404,11 @@
    },
    "flags": [
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -8.0 pts since open (+45.5 -> +37.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -5179,20 +5431,20 @@
    "market": "moneyline",
    "side": "home",
    "selection": "KC ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
-   "odds": -574.0,
+   "book": "espn|DraftKings",
+   "odds": -575.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.8389245228772008,
+   "consensus_fair": 0.8390823292538819,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.7194786917695143,
-   "ev_model_raw": -0.15517658841001292,
-   "p_posterior_win": 0.8343504518627705,
+   "ev_model_raw": -0.15539457922709202,
+   "p_posterior_win": 0.834504232457069,
    "p_push": 0.0,
-   "ev_posterior": -0.020292326558349755,
-   "ev_conservative": -0.014921379060569229,
+   "ev_posterior": -0.02036459668083221,
+   "ev_conservative": -0.01499030913674726,
    "variant_pass_share": 0.0,
    "disagreement": -2.8444780761444353,
    "breakeven_disagreement": NaN,
@@ -5228,20 +5480,20 @@
    "market": "moneyline",
    "side": "away",
    "selection": "NE ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 431.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.16107547712279924,
+   "consensus_fair": 0.16091767074611807,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.2805213082304857,
    "ev_model_raw": 0.48956814670387894,
-   "p_posterior_win": 0.16564954813722954,
+   "p_posterior_win": 0.16549576754293105,
    "p_push": 0.0,
-   "ev_posterior": -0.12040089939131116,
-   "ev_conservative": -0.1446892164779361,
+   "ev_posterior": -0.12121747434703622,
+   "ev_conservative": -0.14552716833811374,
    "variant_pass_share": 0.0,
    "disagreement": 2.8444780761444353,
    "breakeven_disagreement": NaN,
@@ -5277,10 +5529,10 @@
    "market": "spread",
    "side": "home",
    "selection": "PHI +6.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -104.0,
    "line": -6.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -6.5,
    "consensus_fair": 0.48718842318540534,
    "n_books": 1,
@@ -5328,6 +5580,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line -6.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -9.0 pts since open (+2.5 -> -6.5)"
     }
    ],
    "hypotheses": []
@@ -5347,10 +5604,10 @@
    "market": "spread",
    "side": "away",
    "selection": "HOU -6.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -115.0,
    "line": -6.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -6.5,
    "consensus_fair": 0.5128115768145947,
    "n_books": 1,
@@ -5398,6 +5655,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line -6.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -9.0 pts since open (+2.5 -> -6.5)"
     }
    ],
    "hypotheses": [
@@ -5419,10 +5681,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -113.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.5081511134863645,
    "n_books": 1,
@@ -5489,10 +5751,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -106.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.49184888651363545,
    "n_books": 1,
@@ -5559,10 +5821,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "PHI ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 254.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.25741934762728796,
    "n_books": 1,
@@ -5629,10 +5891,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "HOU ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -313.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.7425806523727121,
    "n_books": 1,
@@ -5699,10 +5961,10 @@
    "market": "spread",
    "side": "home",
    "selection": "CHI -4.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 4.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 4.5,
    "consensus_fair": 0.5011642822767809,
    "n_books": 1,
@@ -5740,6 +6002,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "GB: week-16 starter not confirmed (assumed Jordan Love)"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +3.0 pts since open (+1.5 -> +4.5)"
     }
    ],
    "hypotheses": []
@@ -5759,10 +6026,10 @@
    "market": "spread",
    "side": "away",
    "selection": "GB +4.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": 4.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 4.5,
    "consensus_fair": 0.4988357177232191,
    "n_books": 1,
@@ -5800,6 +6067,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "GB: week-16 starter not confirmed (assumed Jordan Love)"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +3.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -5819,10 +6091,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 49.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 49.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 49.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -5862,6 +6134,11 @@
      "detail": "GB: week-16 starter not confirmed (assumed Jordan Love)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+47.5 -> +49.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -5884,10 +6161,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 49.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 49.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 49.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -5927,6 +6204,11 @@
      "detail": "GB: week-16 starter not confirmed (assumed Jordan Love)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+47.5 -> +49.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -5949,10 +6231,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "CHI ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -235.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.6848972431311178,
    "n_books": 1,
@@ -6009,10 +6291,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "GB ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 195.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.31510275686888223,
    "n_books": 1,
@@ -6069,10 +6351,10 @@
    "market": "spread",
    "side": "home",
    "selection": "DEN +2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -101.0,
    "line": -2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -2.5,
    "consensus_fair": 0.4801905905440015,
    "n_books": 1,
@@ -6129,10 +6411,10 @@
    "market": "spread",
    "side": "away",
    "selection": "BUF -2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -118.0,
    "line": -2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -2.5,
    "consensus_fair": 0.5198094094559985,
    "n_books": 1,
@@ -6189,10 +6471,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 48.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -104.0,
    "line": 48.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 48.5,
    "consensus_fair": 0.4860728864882312,
    "n_books": 1,
@@ -6232,6 +6514,11 @@
      "detail": "BUF: week-16 starter not confirmed (assumed Josh Allen)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+46.5 -> +48.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -6254,10 +6541,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 48.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -116.0,
    "line": 48.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 48.5,
    "consensus_fair": 0.5139271135117688,
    "n_books": 1,
@@ -6297,6 +6584,11 @@
      "detail": "BUF: week-16 starter not confirmed (assumed Josh Allen)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+46.5 -> +48.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -6319,10 +6611,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "DEN ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 131.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.4108023291464423,
    "n_books": 1,
@@ -6379,10 +6671,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "BUF ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -155.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.5891976708535577,
    "n_books": 1,
@@ -6439,10 +6731,10 @@
    "market": "spread",
    "side": "home",
    "selection": "SEA -4.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -108.0,
    "line": 4.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 4.5,
    "consensus_fair": 0.4965070719446892,
    "n_books": 1,
@@ -6485,6 +6777,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 4.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +3.0 pts since open (+1.5 -> +4.5)"
     }
    ],
    "hypotheses": []
@@ -6504,10 +6801,10 @@
    "market": "spread",
    "side": "away",
    "selection": "LA +4.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -111.0,
    "line": 4.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 4.5,
    "consensus_fair": 0.5034929280553109,
    "n_books": 1,
@@ -6550,6 +6847,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 4.5"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +3.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -6569,10 +6871,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 40.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -117.0,
    "line": 40.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 40.5,
    "consensus_fair": 0.5174756272598964,
    "n_books": 1,
@@ -6612,6 +6914,11 @@
      "detail": "LA: week-16 starter not confirmed (assumed Matthew Stafford)"
     },
     {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -7.0 pts since open against this side: market priced information (often injury) after open"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -6634,10 +6941,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 40.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -102.0,
    "line": 40.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 40.5,
    "consensus_fair": 0.4825243727401036,
    "n_books": 1,
@@ -6677,6 +6984,11 @@
      "detail": "LA: week-16 starter not confirmed (assumed Matthew Stafford)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -7.0 pts since open (+47.5 -> +40.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -6699,10 +7011,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "SEA ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -232.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.6823008895359497,
    "n_books": 1,
@@ -6764,10 +7076,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "LA ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 193.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.3176991104640503,
    "n_books": 1,
@@ -6829,10 +7141,10 @@
    "market": "spread",
    "side": "home",
    "selection": "IND +7.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -105.0,
    "line": -7.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -7.5,
    "consensus_fair": 0.4895190212189866,
    "n_books": 1,
@@ -6875,6 +7187,11 @@
      "code": "PRICES_INTERNALLY_INCONSISTENT",
      "blocking": true,
      "detail": "moneyline implies home margin -11.3 vs spread -7.5 (z=-3.2); quotes likely from different times \u2014 at least one is stale"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -6.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": [
@@ -6896,10 +7213,10 @@
    "market": "spread",
    "side": "away",
    "selection": "CIN -7.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -114.0,
    "line": -7.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -7.5,
    "consensus_fair": 0.5104809787810134,
    "n_books": 1,
@@ -6942,6 +7259,11 @@
      "code": "PRICES_INTERNALLY_INCONSISTENT",
      "blocking": true,
      "detail": "moneyline implies home margin -11.3 vs spread -7.5 (z=-3.2); quotes likely from different times \u2014 at least one is stale"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -6.0 pts since open (-1.5 -> -7.5)"
     }
    ],
    "hypotheses": []
@@ -6961,10 +7283,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 51.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 51.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 51.5,
    "consensus_fair": 0.5011642822767809,
    "n_books": 1,
@@ -7026,10 +7348,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 51.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": 51.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 51.5,
    "consensus_fair": 0.4988357177232191,
    "n_books": 1,
@@ -7091,10 +7413,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "IND ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 368.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.18707519752558766,
    "n_books": 1,
@@ -7156,10 +7478,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "CIN ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -476.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.8129248024744123,
    "n_books": 1,
@@ -7221,10 +7543,10 @@
    "market": "spread",
    "side": "home",
    "selection": "MIN -6.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": 6.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 6.5,
    "consensus_fair": 0.4988357177232194,
    "n_books": 1,
@@ -7267,6 +7589,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 6.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +4.0 pts since open (+2.5 -> +6.5)"
     }
    ],
    "hypotheses": []
@@ -7286,10 +7613,10 @@
    "market": "spread",
    "side": "away",
    "selection": "WAS +6.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 6.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 6.5,
    "consensus_fair": 0.5011642822767806,
    "n_books": 1,
@@ -7332,6 +7659,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 6.5"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +4.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -7351,10 +7683,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -103.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.484856928531077,
    "n_books": 1,
@@ -7392,6 +7724,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "WAS: week-16 starter not confirmed (assumed Jayden Daniels)"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -3.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -7411,10 +7748,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -116.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.515143071468923,
    "n_books": 1,
@@ -7452,6 +7789,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "WAS: week-16 starter not confirmed (assumed Jayden Daniels)"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -3.0 pts since open (+46.5 -> +43.5)"
     }
    ],
    "hypotheses": []
@@ -7471,20 +7813,20 @@
    "market": "moneyline",
    "side": "home",
    "selection": "MIN ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
-   "odds": -294.0,
+   "book": "espn|DraftKings",
+   "odds": -295.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.7306519620452324,
+   "consensus_fair": 0.7310611883067888,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.6700392325751274,
-   "ev_model_raw": -0.10205626654897892,
-   "p_posterior_win": 0.7279509844338953,
+   "ev_model_raw": -0.10282882417906666,
+   "p_posterior_win": 0.7283433408931034,
    "p_push": 0.0,
-   "ev_posterior": -0.024446639908317275,
-   "ev_conservative": -0.020826962429178364,
+   "ev_posterior": -0.024760611346522604,
+   "ev_conservative": -0.02112145972480825,
    "variant_pass_share": 0.0,
    "disagreement": -0.7040148601766667,
    "breakeven_disagreement": NaN,
@@ -7536,20 +7878,20 @@
    "market": "moneyline",
    "side": "away",
    "selection": "WAS ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 240.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
-   "consensus_fair": 0.2693480379547676,
+   "consensus_fair": 0.2689388116932112,
    "n_books": 1,
    "fair_source": "median_all",
    "p_model_raw": 0.32996076742487257,
    "ev_model_raw": 0.12186660924456671,
-   "p_posterior_win": 0.2720490155661047,
+   "p_posterior_win": 0.2716566591068966,
    "p_push": 0.0,
-   "ev_posterior": -0.075033347075244,
-   "ev_conservative": -0.08421667095379026,
+   "ev_posterior": -0.07636735903655145,
+   "ev_conservative": -0.08560804024308188,
    "variant_pass_share": 0.0,
    "disagreement": 0.7040148601766667,
    "breakeven_disagreement": NaN,
@@ -7601,10 +7943,10 @@
    "market": "spread",
    "side": "home",
    "selection": "NO -3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -103.0,
    "line": 3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.5,
    "consensus_fair": 0.4837492610088693,
    "n_books": 1,
@@ -7657,6 +7999,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 3.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (+5.5 -> +3.5)"
     }
    ],
    "hypotheses": [
@@ -7678,10 +8025,10 @@
    "market": "spread",
    "side": "away",
    "selection": "ARI +3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -117.0,
    "line": 3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 3.5,
    "consensus_fair": 0.5162507389911307,
    "n_books": 1,
@@ -7734,6 +8081,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 3.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (+5.5 -> +3.5)"
     }
    ],
    "hypotheses": []
@@ -7753,10 +8105,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -7823,10 +8175,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -7893,10 +8245,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "NO ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -177.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.6210391210688548,
    "n_books": 1,
@@ -7968,10 +8320,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "ARI ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 149.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.37896087893114516,
    "n_books": 1,
@@ -8043,10 +8395,10 @@
    "market": "spread",
    "side": "home",
    "selection": "PIT -2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -104.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.48718842318540534,
    "n_books": 1,
@@ -8108,10 +8460,10 @@
    "market": "spread",
    "side": "away",
    "selection": "CAR +2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -115.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.5128115768145947,
    "n_books": 1,
@@ -8173,10 +8525,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -105.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.4895190212189866,
    "n_books": 1,
@@ -8216,6 +8568,11 @@
      "detail": "CAR: week-16 starter not confirmed (assumed Bryce Young)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+41.5 -> +43.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -8238,10 +8595,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -114.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.5104809787810134,
    "n_books": 1,
@@ -8281,6 +8638,11 @@
      "detail": "CAR: week-16 starter not confirmed (assumed Bryce Young)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+41.5 -> +43.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -8303,10 +8665,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "PIT ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -131.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.547504628690332,
    "n_books": 1,
@@ -8368,10 +8730,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "CAR ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 111.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.452495371309668,
    "n_books": 1,
@@ -8433,10 +8795,10 @@
    "market": "spread",
    "side": "home",
    "selection": "BAL -2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -105.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.4883955455017882,
    "n_books": 1,
@@ -8479,6 +8841,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 2.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -7.0 pts since open (+9.5 -> +2.5)"
     }
    ],
    "hypotheses": []
@@ -8498,10 +8865,10 @@
    "market": "spread",
    "side": "away",
    "selection": "CLE +2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -115.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.5116044544982118,
    "n_books": 1,
@@ -8544,6 +8911,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line 2.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -7.0 pts since open (+9.5 -> +2.5)"
     }
    ],
    "hypotheses": []
@@ -8563,10 +8935,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 42.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 42.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 42.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -8628,10 +9000,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 42.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 42.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 42.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -8693,10 +9065,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "BAL ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -129.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.5432807744017042,
    "n_books": 1,
@@ -8758,10 +9130,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "CLE ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 109.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.4567192255982958,
    "n_books": 1,
@@ -8823,10 +9195,10 @@
    "market": "spread",
    "side": "home",
    "selection": "MIA +3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -115.0,
    "line": -3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -3.5,
    "consensus_fair": 0.512811576814595,
    "n_books": 1,
@@ -8874,6 +9246,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line -3.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +3.5 pts since open (-7 -> -3.5)"
     }
    ],
    "hypotheses": []
@@ -8893,10 +9270,10 @@
    "market": "spread",
    "side": "away",
    "selection": "LAC -3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -104.0,
    "line": -3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -3.5,
    "consensus_fair": 0.487188423185405,
    "n_books": 1,
@@ -8944,6 +9321,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line -3.5"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +3.5 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": [
@@ -8965,10 +9347,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.5011642822767809,
    "n_books": 1,
@@ -9013,6 +9395,11 @@
      "detail": "LAC: week-16 starter not confirmed (assumed Justin Herbert)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -3.0 pts since open (+44.5 -> +41.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -9035,10 +9422,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.4988357177232191,
    "n_books": 1,
@@ -9083,6 +9470,11 @@
      "detail": "LAC: week-16 starter not confirmed (assumed Justin Herbert)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -3.0 pts since open (+44.5 -> +41.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -9105,10 +9497,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "MIA ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 150.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.37749836231438544,
    "n_books": 1,
@@ -9175,10 +9567,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "LAC ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -178.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.6225016376856145,
    "n_books": 1,
@@ -9245,10 +9637,10 @@
    "market": "spread",
    "side": "home",
    "selection": "NYJ -2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -9286,6 +9678,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "NE: week-16 starter not confirmed (assumed Tommy DeVito)"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +9.0 pts since open (-6.5 -> +2.5)"
     }
    ],
    "hypotheses": []
@@ -9305,10 +9702,10 @@
    "market": "spread",
    "side": "away",
    "selection": "NE +2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -9346,6 +9743,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "NE: week-16 starter not confirmed (assumed Tommy DeVito)"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +9.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": [
@@ -9367,10 +9769,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -109.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.4988357177232194,
    "n_books": 1,
@@ -9432,10 +9834,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 41.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 41.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 41.5,
    "consensus_fair": 0.5011642822767806,
    "n_books": 1,
@@ -9497,10 +9899,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "NYJ ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -138.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.5606684349896998,
    "n_books": 1,
@@ -9557,10 +9959,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "NE ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 117.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.43933156501030024,
    "n_books": 1,
@@ -9617,10 +10019,10 @@
    "market": "spread",
    "side": "home",
    "selection": "ATL +3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": -3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -3.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -9658,6 +10060,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "TB: week-16 starter not confirmed (assumed Baker Mayfield)"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (-1.5 -> -3.5)"
     }
    ],
    "hypotheses": []
@@ -9677,10 +10084,10 @@
    "market": "spread",
    "side": "away",
    "selection": "TB -3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": -3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -3.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -9718,6 +10125,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "TB: week-16 starter not confirmed (assumed Baker Mayfield)"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (-1.5 -> -3.5)"
     }
    ],
    "hypotheses": []
@@ -9737,10 +10149,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -9778,6 +10190,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "TB: week-16 starter not confirmed (assumed Baker Mayfield)"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (+45.5 -> +43.5)"
     }
    ],
    "hypotheses": []
@@ -9797,10 +10214,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 43.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 43.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 43.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -9838,6 +10255,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "TB: week-16 starter not confirmed (assumed Baker Mayfield)"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -2.0 pts since open (+45.5 -> +43.5)"
     }
    ],
    "hypotheses": []
@@ -9857,10 +10279,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "ATL ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 161.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.3600714335838174,
    "n_books": 1,
@@ -9917,10 +10339,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "TB ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -192.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.6399285664161827,
    "n_books": 1,
@@ -9977,10 +10399,10 @@
    "market": "spread",
    "side": "home",
    "selection": "LV -2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -115.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.512811576814595,
    "n_books": 1,
@@ -10047,10 +10469,10 @@
    "market": "spread",
    "side": "away",
    "selection": "TEN +2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -104.0,
    "line": 2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 2.5,
    "consensus_fair": 0.487188423185405,
    "n_books": 1,
@@ -10119,10 +10541,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 49.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 49.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 49.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -10165,6 +10587,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "TEN: week-16 starter not confirmed (assumed Cam Ward)"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +6.0 pts since open (+43.5 -> +49.5)"
     }
    ],
    "hypotheses": []
@@ -10184,10 +10611,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 49.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 49.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 49.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -10230,6 +10657,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "TEN: week-16 starter not confirmed (assumed Cam Ward)"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +6.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -10249,10 +10681,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "LV ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -146.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.5740059712781111,
    "n_books": 1,
@@ -10319,10 +10751,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "TEN ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 123.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.42599402872188885,
    "n_books": 1,
@@ -10389,10 +10821,10 @@
    "market": "spread",
    "side": "home",
    "selection": "KC +2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": -2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -2.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -10430,6 +10862,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "SF: week-16 starter not confirmed (assumed Brock Purdy)"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -5.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -10449,10 +10886,10 @@
    "market": "spread",
    "side": "away",
    "selection": "SF -2.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": -2.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -2.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -10490,6 +10927,11 @@
      "code": "LINEUP_UNCONFIRMED",
      "blocking": true,
      "detail": "SF: week-16 starter not confirmed (assumed Brock Purdy)"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -5.0 pts since open (+2.5 -> -2.5)"
     }
    ],
    "hypotheses": []
@@ -10509,10 +10951,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 48.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 48.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 48.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -10552,6 +10994,11 @@
      "detail": "SF: week-16 starter not confirmed (assumed Brock Purdy)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+46.5 -> +48.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -10574,10 +11021,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 48.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 48.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 48.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -10617,6 +11064,11 @@
      "detail": "SF: week-16 starter not confirmed (assumed Brock Purdy)"
     },
     {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +2.0 pts since open (+46.5 -> +48.5)"
+    },
+    {
      "code": "WEATHER_UNKNOWN",
      "blocking": false,
      "detail": "outdoor December game; wind/precip not in model"
@@ -10639,10 +11091,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "KC ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 117.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.4383795891573014,
    "n_books": 1,
@@ -10699,10 +11151,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "SF ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -139.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.5616204108426985,
    "n_books": 1,
@@ -10759,10 +11211,10 @@
    "market": "spread",
    "side": "home",
    "selection": "DAL +3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -115.0,
    "line": -3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -3.5,
    "consensus_fair": 0.512811576814595,
    "n_books": 1,
@@ -10810,6 +11262,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line -3.5"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved -6.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -10829,10 +11286,10 @@
    "market": "spread",
    "side": "away",
    "selection": "JAX -3.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -104.0,
    "line": -3.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": -3.5,
    "consensus_fair": 0.487188423185405,
    "n_books": 1,
@@ -10880,6 +11337,11 @@
      "code": "MODEL_FAMILIES_DISAGREE",
      "blocking": true,
      "detail": "EPA-only and points-only models disagree on side vs line -3.5"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved -6.0 pts since open (+2.5 -> -3.5)"
     }
    ],
    "hypotheses": []
@@ -10899,10 +11361,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 54.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 54.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 54.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -10945,6 +11407,11 @@
      "code": "QB_STATUS_UNCERTAIN",
      "blocking": true,
      "detail": "JAX: Trevor Lawrence report=nan, practice=Did Not Participate In Practice"
+    },
+    {
+     "code": "LINE_MOVE",
+     "blocking": false,
+     "detail": "line moved +3.0 pts since open (+51.5 -> +54.5)"
     }
    ],
    "hypotheses": []
@@ -10964,10 +11431,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 54.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 54.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 54.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -11010,6 +11477,11 @@
      "code": "QB_STATUS_UNCERTAIN",
      "blocking": true,
      "detail": "JAX: Trevor Lawrence report=nan, practice=Did Not Participate In Practice"
+    },
+    {
+     "code": "MARKET_MOVED_AGAINST",
+     "blocking": true,
+     "detail": "line moved +3.0 pts since open against this side: market priced information (often injury) after open"
     }
    ],
    "hypotheses": []
@@ -11029,10 +11501,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "DAL ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 153.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.3724524062886756,
    "n_books": 1,
@@ -11099,10 +11571,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "JAX ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -182.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.6275475937113244,
    "n_books": 1,
@@ -11169,10 +11641,10 @@
    "market": "spread",
    "side": "home",
    "selection": "DET -6.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 6.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 6.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -11229,10 +11701,10 @@
    "market": "spread",
    "side": "away",
    "selection": "NYG +6.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 6.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 6.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -11289,10 +11761,10 @@
    "market": "total",
    "side": "over",
    "selection": "Over 49.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 49.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 49.5,
    "consensus_fair": 0.5000000000000002,
    "n_books": 1,
@@ -11349,10 +11821,10 @@
    "market": "total",
    "side": "under",
    "selection": "Under 49.5",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -110.0,
    "line": 49.5,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": 49.5,
    "consensus_fair": 0.4999999999999998,
    "n_books": 1,
@@ -11409,10 +11881,10 @@
    "market": "moneyline",
    "side": "home",
    "selection": "DET ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": -281.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.7216967312633598,
    "n_books": 1,
@@ -11469,10 +11941,10 @@
    "market": "moneyline",
    "side": "away",
    "selection": "NYG ML",
-   "book": "nflverse/nfldata games.csv|snapshot(unknown book)",
+   "book": "espn|DraftKings",
    "odds": 230.0,
    "line": NaN,
-   "price_verified": false,
+   "price_verified": true,
    "consensus_line": NaN,
    "consensus_fair": 0.27830326873664024,
    "n_books": 1,

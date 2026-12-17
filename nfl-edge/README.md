@@ -33,7 +33,7 @@ price (line shopping), and the model cannot argue otherwise.
 | G3 estimate | finite model estimate and EPA-only/points-only model families agree on the side |
 | G4 +EV | posterior EV ≥ +1% per unit at the point estimate of *c* |
 | G5 robust | EV > 0 at *c* = 10th bootstrap percentile (floored at 0) **and** EV > 0 in ≥ 90% of 11 hyperparameter variants |
-| G6 adversarial | no blocking flag: `LINEUP_CHANGE`, `UNPROVEN_QB`, `LINEUP_UNCONFIRMED`, `QB_STATUS_UNCERTAIN`, `MODEL_FAMILIES_DISAGREE`, `EXTREME_DISAGREEMENT` (> 2.5 sd), `PRICES_INTERNALLY_INCONSISTENT` (ML-implied margin vs spread, \|z\| > 2), `STALE_QUOTE` |
+| G6 adversarial | no blocking flag: `LINEUP_CHANGE`, `UNPROVEN_QB`, `LINEUP_UNCONFIRMED`, `QB_STATUS_UNCERTAIN`, `MODEL_FAMILIES_DISAGREE`, `EXTREME_DISAGREEMENT` (> 2.5 sd), `PRICES_INTERNALLY_INCONSISTENT` (ML-implied margin vs spread, \|z\| > 2), `MARKET_MOVED_AGAINST` (line moved ≥ 3 pts since open away from the model's side), `STALE_QUOTE` |
 
 Consensus fair price: median power-devig across books at the modal line. When market-making books
 (Pinnacle, Circa, …) quote the game, they become the anchor, because an outlier at a sharp book is the
@@ -61,6 +61,10 @@ market *leading*, not a stale price.
 * **H1**: in 2026, the model's spread disagreement in games with an unproven QB is informative. In-sample
   it was found after looking (31 games, c = 2.15 ± 0.59, against 0.05 over 2018–25), so it is presumed noise.
 * **H2**: disagreements of ≥ 5 points cover above 52.4% (55.4% for ≥ 6, n = 101, about 1.1σ).
+* **H3**: the model's lean against *early-week* lines (the first scan of the week) earns positive CLV to the
+  close. In Week 15 the model's disagreement with the current line was anti-correlated with movement since
+  open (r = −0.46, p = 0.008): today's apparent edges are information lag. Whether the model is ever *ahead*
+  of the market can only be measured prospectively, so scan early in the week.
 
 To promote a hypothesis, the prospective (ledger-only) data must have a 90% CI lower bound for *c* above 0.
 Once promoted, it gets a new model version; it is never retro-fitted.
@@ -77,11 +81,16 @@ python -m edge.grade                                # after games: append result
 python -m edge.validate                             # re-run out-of-sample validation (monthly)
 ```
 
-`--live` pulls ESPN (keyless), Action Network (keyless), and The Odds API (needs `ODDS_API_KEY`). These
-adapters were written against those APIs' documented or observed JSON shapes, but the hosts were not
-reachable when this was built, so they are **untested**. Each fails closed (no quotes rather than guesses)
-and saves raw responses for audit. Without live quotes the scanner falls back to the unverified nflverse
-snapshot, and G1 fails by construction.
+`--live` pulls current and opening prices from three sources:
+
+* **ESPN** (keyless; currently the DraftKings feed). Tested 2026-12-17.
+* **Action Network**. It answered 403 "Request blocked" (CloudFront bot protection) to this client.
+* **The Odds API**. Needs `ODDS_API_KEY` (passed in the query string). This is the only practical
+  multi-book source, and **G1 needs ≥ 2 independent books**, so no bet can qualify until it, or another
+  multi-book feed, is configured.
+
+Every adapter fails closed and saves raw responses for audit. Without live quotes the scanner falls back
+to the unverified nflverse snapshot.
 
 ## Governance
 

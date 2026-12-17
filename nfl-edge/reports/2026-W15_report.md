@@ -1,6 +1,6 @@
-# NFL opportunity scan — 2026-12-17T20:28:03+00:00 (model v1.0.1-2026W15)
+# NFL opportunity scan — 2026-12-17T20:31:11+00:00 (model v1.0.1-2026W15)
 
-Universe: **32 games × 3 markets × 2 sides = 192 candidates** (every priced upcoming game, weeks 15–16). Quote sources: nflverse/nfldata games.csv; verified live quotes present: **False**.
+Universe: **32 games × 3 markets × 2 sides = 192 candidates** (every priced upcoming game, weeks 15–16). Quote sources: espn; verified live quotes present: **True**.
 
 ## Primary recommendations
 
@@ -15,7 +15,7 @@ Universe: **32 games × 3 markets × 2 sides = 192 candidates** (every priced up
 | G3 independent estimate (model families agree) | 140 / 192 |
 | G4 posterior EV ≥ 1% after vig | 0 / 192 |
 | G5 robust (conservative c & ≥90% variants) | 0 / 192 |
-| G6 adversarial review (no blocking flag) | 52 / 192 |
+| G6 adversarial review (no blocking flag) | 43 / 192 |
 | **All six** | **0** |
 
 ## Watchlist (separate from recommendations — not bets)
@@ -24,16 +24,16 @@ No candidate reached positive posterior EV, so the formal watchlist is empty. Be
 
 | Game | Selection | Listed odds | Model Δ (pts) | Δ needed | Posterior EV | Price needed to qualify | Blocking flags |
 |---|---|---|---|---|---|---|---|
-| CIN @ IND (W16) | IND +7.5 | -105 | +5.8 | +7.5 | -1.0% | +104 | LINEUP_UNCONFIRMED, PRICES_INTERNALLY_INCONSISTENT |
+| CIN @ IND (W16) | IND +7.5 | -105 | +5.8 | +7.5 | -1.0% | +104 | LINEUP_UNCONFIRMED, MARKET_MOVED_AGAINST, PRICES_INTERNALLY_INCONSISTENT |
 | MIA @ GB (W15) | GB ML | -870 | +1.6 | — | -1.3% | -709 | MODEL_FAMILIES_DISAGREE, UNPROVEN_QB |
-| DET @ MIN (W15) | DET +4.5 | -117 | +4.7 | +7.2 | -1.4% | -107 | — |
-| NE @ NYJ (W16) | NE +2.5 | -110 | +5.4 | +7.9 | -1.4% | +100 | LINEUP_UNCONFIRMED |
+| DET @ MIN (W15) | DET +4.5 | -117 | +4.7 | +7.2 | -1.4% | -107 | MARKET_MOVED_AGAINST |
+| NE @ NYJ (W16) | NE +2.5 | -110 | +5.4 | +7.9 | -1.4% | +100 | LINEUP_UNCONFIRMED, MARKET_MOVED_AGAINST |
 | JAX @ HOU (W15) | JAX +3 | -114 | +4.6 | +7.2 | -1.5% | -104 | QB_STATUS_UNCERTAIN |
-| NYJ @ ARI (W15) | ARI +5.5 | -110 | +5.0 | +7.5 | -1.5% | -100 | LINEUP_CHANGE, UNPROVEN_QB |
-| SEA @ PHI (W15) | SEA ML | -650 | -0.3 | — | -1.7% | -539 | UNPROVEN_QB |
-| SF @ LAC (W15) | SF ML | -582 | +0.3 | — | -1.8% | -488 | MODEL_FAMILIES_DISAGREE, PRICES_INTERNALLY_INCONSISTENT |
+| NYJ @ ARI (W15) | ARI +5.5 | -110 | +5.0 | +7.5 | -1.5% | -100 | LINEUP_CHANGE, MARKET_MOVED_AGAINST, UNPROVEN_QB |
+| SEA @ PHI (W15) | SEA ML | -650 | -0.3 | — | -1.7% | -540 | UNPROVEN_QB |
+| SF @ LAC (W15) | SF ML | -580 | +0.3 | — | -1.8% | -487 | MODEL_FAMILIES_DISAGREE, PRICES_INTERNALLY_INCONSISTENT |
 | DEN @ LV (W15) | DEN ML | -310 | +2.4 | — | -1.9% | -277 | UNPROVEN_QB |
-| NE @ KC (W15) | KC ML | -574 | -2.8 | — | -2.0% | -475 | — |
+| NE @ KC (W15) | KC ML | -575 | -2.8 | — | -2.0% | -476 | — |
 
 ### Pre-registered hypotheses tracked prospectively (never bet until confirmed out-of-sample)
 
@@ -43,13 +43,16 @@ No candidate reached positive posterior EV, so the formal watchlist is empty. Be
 - **H2_large_disagreement** — When |model - market| >= 5 points on the spread, the model side covers > 52.4%. 2018-26: 55.4% for |Δ|>=6 (n=101, ~1.1σ): tracked prospectively.  
   This scan: 2 tagged candidate(s): CIN @ IND IND +7.5 (Δ +5.8); NE @ NYJ NE +2.5 (Δ +5.4)
 
+- **H3_early_lean_clv** — The model's lean against EARLY-week lines (first scan of the week) earns positive CLV to close. Motivation: W15 model-minus-open tracked 77% of the post-open move, but that is contaminated (model saw week-14 results the lookahead openers did not). Measured from first-scan records only.  
+  This scan: 0 tagged candidate(s)
+
 ## Price verification (gate 1) — adversarial findings
 
-- All quotes in this scan come from the nflverse/nfldata games.csv snapshot: no sportsbook named and no timestamp. **G1 fails for all 192 candidates by construction.**
-- Spot-check against public reporting this week contradicts the snapshot. SF @ LAC: snapshot SF -10 / total 50.5 / ML -560 vs. reported DraftKings SF -12.5 (-115) / total 47.5, FanDuel SF -11.5 / ML -800/+560, BetMGM (Dec 15) SF -11 / total 49.5. DET @ MIN: snapshot MIN -4.5 / 44.5 vs. SportsLine MIN -3.5 / 45.5.
-- The direction of movement could not be established (SI reports TNF odds 'shift towards Los Angeles', which would make -10 the newer number; the article pages were unreachable from this sandbox). Unknown timestamp + disagreement of 1-2.5 points on a key-number-adjacent spread is exactly the case gate 1 exists for.
-- **The snapshot is internally inconsistent.** Between 20:01 and 20:25 UTC only moneylines updated (8 quotes); spreads/totals were frozen. At the close, ML-implied margin and spread agree within sd 1.3 pts (2022–26). Here: CIN @ IND (W16) ML implies CIN by 11.3 vs spread 7.5 (z = −3.2) and SF @ LAC ML implies SF by 12.7 vs spread 10 (z = −2.3, matching the −11.5/−12.5 reported by FanDuel/DraftKings). The #1 near-miss (IND +7.5) is therefore very likely a stale number; against the ML-implied line the model's disagreement would be ~9 pts — the 'market knows something' zone. Now an automatic blocking check (`PRICES_INTERNALLY_INCONSISTENT`, |z| > 2).
-- Verdict is insensitive to this: no candidate reaches positive posterior EV at the snapshot prices or at any of the reported alternatives.
+- **Live verification succeeded for one book.** After network access was granted, ESPN's scoreboard API returned current and opening DraftKings prices for all 32 games. They match the nflverse snapshot (e.g. SF −10, total 50.5, ML −580/+434). The scan of record uses these verified prices. G1 still fails, by design: one book cannot form an independent consensus, and at a single book the market-anchored posterior EV is about −vig.
+- Action Network answered 403 (CloudFront 'Request blocked'), so the site refuses automated clients. The Odds API needs an API key (not configured). Multi-book consensus is therefore still unavailable.
+- Public reporting conflicted with DraftKings' feed. SI cited DK SF −12.5, FanDuel −11.5, BetMGM −11, against DK/ESPN −10. These are snapshots from different times in the week; ESPN's live feed is the authoritative one.
+- **DraftKings' own board is internally inconsistent in two games.** Historically the ML-implied margin and spread agree at the close (sd 1.3 pts). Here: SF @ LAC ML implies SF by 12.7 against spread 10 (z = −2.3), and CIN @ IND (W16) ML implies CIN by 11.3 against spread 7.5 (z = −3.2). One leg is stale or shaded, and which one cannot be told. Both games are blocked (`PRICES_INTERNALLY_INCONSISTENT`). Correction: an earlier draft of this note said the snapshot mixed a fresh ML with a stale spread. The live feed shows the inconsistency is in the book's own prices.
+- **Line movement explains the near-misses.** Across all 32 games, the model's disagreement with the current line is anti-correlated with the line's move since open (r = -0.46, p = 0.008). Every spread candidate with model Δ ≥ 4 is on the side the market moved away from by 4–9 points (NE @ NYJ +9 after Drake Maye's injury; DET @ MIN +6; CIN @ IND −6; NYJ @ ARI −4). Where the model knows the QB change it tracks 12–13-point moves to within 0.3 (SEA @ PHI, SF @ LAC). The model's apparent edges are **information lag**, not market error. New blocking check: `MARKET_MOVED_AGAINST` (≥ 3 pts against the model's side).
 
 ## Why the bar is where it is — model vs market, out of sample
 
@@ -68,6 +71,7 @@ With c ≈ 0.1 on spreads, a 5-point disagreement moves the posterior ~0.5 pt �
 - `LINEUP_UNCONFIRMED`: 96
 - `MODEL_FAMILIES_DISAGREE`: 52
 - `UNPROVEN_QB`: 48
+- `MARKET_MOVED_AGAINST`: 26
 - `PRICES_INTERNALLY_INCONSISTENT`: 12
 - `QB_STATUS_UNCERTAIN`: 12
 - `LINEUP_CHANGE`: 12
@@ -77,7 +81,7 @@ With c ≈ 0.1 on spreads, a 5-point disagreement moves the posterior ~0.5 pt �
 | Game | Selection | Odds | Raw model EV | Posterior EV |
 |---|---|---|---|---|
 | CIN @ IND | IND ML | +368 | +109.9% | -8.1% |
-| NE @ KC | NE ML | +431 | +49.0% | -12.0% |
+| NE @ KC | NE ML | +431 | +49.0% | -12.1% |
 | NYJ @ ARI | ARI ML | +199 | +44.6% | -4.9% |
 | DET @ MIN | DET ML | +179 | +41.5% | -4.5% |
 | CIN @ IND | IND +7.5 | -105 | +35.9% | -1.0% |
