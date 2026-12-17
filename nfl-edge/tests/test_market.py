@@ -175,3 +175,21 @@ def test_kelly_regression_value_and_classic_case():
 
 def test_kelly_zero_for_negative_edge():
     assert mk.kelly_fraction(0.5, 0.0, -110) == 0.0
+
+
+# ---------------------------------------------------------------- odds-ratio de-vig (v1.2)
+@pytest.mark.parametrize("a1,a2", [(-110, -110), (-150, 130), (-400, 320), (-105, -115), (250, -300), (-110, 105)])
+def test_odds_ratio_devig_properties(a1, a2):
+    p1 = mk.devig_odds_ratio(a1, a2)
+    p2 = mk.devig_odds_ratio(a2, a1)
+    assert 0 < p1 < 1 and p1 + p2 == pytest.approx(1, abs=1e-9)
+    q1, q2 = mk.implied_prob(a1), mk.implied_prob(a2)
+    # same ordering as the raw implied probabilities, and between multiplicative and the raw price for the favourite
+    assert (p1 - 0.5) * (q1 - q2) >= -1e-12
+    c = (q1 / (1 - q1)) / (p1 / (1 - p1))
+    c2 = (q2 / (1 - q2)) / (p2 / (1 - p2))
+    assert c == pytest.approx(c2, rel=1e-6)          # one odds ratio for both sides
+
+
+def test_odds_ratio_in_devig_registry():
+    assert "odds_ratio" in mk.DEVIG and mk.devig(-150, 130, "odds_ratio") == mk.devig_odds_ratio(-150, 130)

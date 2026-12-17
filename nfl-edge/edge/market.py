@@ -89,7 +89,18 @@ def devig_shin(a1, a2):
     return float(p_of(z)[0])
 
 
-DEVIG = dict(multiplicative=devig_multiplicative, additive=devig_additive, power=devig_power, shin=devig_shin)
+def devig_odds_ratio(a1, a2):
+    """Cheung (2015) odds-ratio method: q_i/(1-q_i) = c * p_i/(1-p_i) with one c for both sides."""
+    q1, q2 = float(implied_prob(a1)), float(implied_prob(a2))
+    if abs(q1 + q2 - 1.0) < EPS:
+        return q1
+    p = lambda q, c: q / (c * (1.0 - q) + q)
+    c = brentq(lambda c: p(q1, c) + p(q2, c) - 1.0, 1e-3, 1e3)
+    return float(p(q1, c))
+
+
+DEVIG = dict(multiplicative=devig_multiplicative, additive=devig_additive, power=devig_power, shin=devig_shin,
+             odds_ratio=devig_odds_ratio)
 
 
 def devig(a1, a2, method="power"):
