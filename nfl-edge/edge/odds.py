@@ -44,32 +44,51 @@ TEAM_NAMES = {
 ESPN_ABBR_FIX = {"WSH": "WAS", "LAR": "LA"}
 
 # ------------------------------------------------------------------ operator registry
-# group = independence group: books sharing ownership / trading / risk feed count ONCE.
-# Groupings reflect public ownership/platform relationships as understood when written;
-# `checked=False` means the independence of that operator has not been confirmed.
-OPERATORS = {
-    "draftkings": ("draftkings", "draftkings", False, True),
-    "fanduel": ("fanduel", "flutter", False, True),
-    "betmgm": ("betmgm", "betmgm", False, True),
-    "williamhill_us": ("caesars", "caesars", False, True),
-    "caesars": ("caesars", "caesars", False, True),
-    "espnbet": ("espnbet", "penn", False, True),
-    "fanatics": ("fanatics", "fanatics", False, True),
-    "betrivers": ("betrivers", "kambi_platform", False, False),
-    "unibet_us": ("unibet", "kambi_platform", False, False),
-    "ballybet": ("ballybet", "ballybet", False, False),
-    "betparx": ("betparx", "kambi_platform", False, False),
-    "hardrockbet": ("hardrock", "hardrock", False, False),
-    "bovada": ("bovada", "bovada", False, False),
-    "betonlineag": ("betonline", "betonline_group", False, True),
-    "lowvig": ("lowvig", "betonline_group", True, True),
-    "mybookieag": ("mybookie", "mybookie", False, False),
-    "betus": ("betus", "betus", False, False),
-    "pinnacle": ("pinnacle", "pinnacle", True, True),
-    "circasports": ("circa", "circa", True, True),
-    "betfair_ex_eu": ("betfair_exchange", "betfair_exchange", True, True),
-    "betfair_ex_uk": ("betfair_exchange", "betfair_exchange", True, True),
+# Verified 2026-12-17 from public reporting (sources in reports/diagnostics/08_operator_independence.md).
+#   owner   = ultimate corporate owner;  pricing = who sets / supplies the odds.
+#   group   = INDEPENDENCE GROUP.  Conservative rule: two books are one source if they share EITHER
+#             the owner OR the pricing supplier (e.g. Hard Rock takes Kambi's odds feed -> kambi;
+#             Betfair Exchange and FanDuel are both Flutter -> flutter).
+#   checked = ownership AND pricing relationship confirmed from at least one public source.
+#             Unchecked books never count toward MIN_INDEPENDENT_OPERATORS (posterior.consensus):
+#             an unknown feed could be a duplicate of a book already counted.
+#   active  = False for books known to have left the US market (kept so old data still maps).
+# Ownership independence is necessary, not sufficient: US retail books largely follow the market
+# makers, so even independent groups are strongly correlated.  The >=2-group rule protects against
+# a single bad feed; it does not make two books two independent opinions.
+REGISTRY = {
+    "draftkings":     dict(operator="draftkings", owner="DraftKings Inc.", pricing="draftkings (in-house)", group="draftkings", sharp=False, checked=True, active=True, region="US regulated",
+                           note="ESPN's official sportsbook and odds provider since 2025-12-01: ESPN-sourced odds ARE DraftKings odds."),
+    "fanduel":        dict(operator="fanduel", owner="Flutter Entertainment", pricing="flutter (in-house)", group="flutter", sharp=False, checked=True, active=True, region="US regulated", note=""),
+    "betfair_ex_eu":  dict(operator="betfair_exchange", owner="Flutter Entertainment", pricing="exchange (customer-set)", group="flutter", sharp=True, checked=True, active=True, region="non-US",
+                           note="peer-to-peer prices, but same owner as FanDuel: counted with FanDuel under the conservative rule"),
+    "betfair_ex_uk":  dict(operator="betfair_exchange", owner="Flutter Entertainment", pricing="exchange (customer-set)", group="flutter", sharp=True, checked=True, active=True, region="non-US", note="as betfair_ex_eu"),
+    "betmgm":         dict(operator="betmgm", owner="BetMGM LLC (50/50 MGM Resorts / Entain)", pricing="entain platform", group="betmgm_entain", sharp=False, checked=True, active=True, region="US regulated", note=""),
+    "williamhill_us": dict(operator="caesars", owner="Caesars Entertainment", pricing="caesars (ex-William Hill, in-house)", group="caesars", sharp=False, checked=True, active=True, region="US regulated", note="Odds API key for Caesars Sportsbook"),
+    "caesars":        dict(operator="caesars", owner="Caesars Entertainment", pricing="caesars (in-house)", group="caesars", sharp=False, checked=True, active=True, region="US regulated", note=""),
+    "thescorebet":    dict(operator="thescorebet", owner="PENN Entertainment", pricing="penn/theScore (in-house)", group="penn", sharp=False, checked=True, active=True, region="US regulated",
+                           note="PENN's US sportsbook, rebranded from ESPN BET on 2025-12-01"),
+    "espnbet":        dict(operator="espnbet", owner="UNRESOLVED (PENN until 2025-11-30; brand now ESPN's, whose odds partner is DraftKings)", pricing="unresolved", group="espnbet_unresolved",
+                           sharp=False, checked=False, active=False, region="US regulated",
+                           note="a feed still labelled espnbet after 2025-12-01 may be theScore Bet OR DraftKings odds shown by ESPN: never counted toward independence until compared against both"),
+    "fanatics":       dict(operator="fanatics", owner="Fanatics Betting & Gaming", pricing="fanatics (in-house; Amelco code + licensed Banach/PointsBet tech)", group="fanatics", sharp=False, checked=True, active=True, region="US regulated", note="acquired PointsBet US 2024"),
+    "betrivers":      dict(operator="betrivers", owner="Rush Street Interactive", pricing="kambi (core trading & risk; extended 2024)", group="kambi", sharp=False, checked=True, active=True, region="US regulated", note=""),
+    "unibet_us":      dict(operator="unibet", owner="Kindred Group (FDJ)", pricing="kambi", group="kambi", sharp=False, checked=True, active=False, region="US regulated", note="Kindred exited North America in 2024"),
+    "ballybet":       dict(operator="ballybet", owner="Bally's Corporation", pricing="kambi (2023 long-term deal)", group="kambi", sharp=False, checked=True, active=True, region="US regulated", note=""),
+    "betparx":        dict(operator="betparx", owner="Greenwood Gaming (Parx)", pricing="kambi", group="kambi", sharp=False, checked=True, active=True, region="US regulated", note=""),
+    "hardrockbet":    dict(operator="hardrock", owner="Seminole Hard Rock Digital", pricing="kambi Odds Feed+ (pre-match and live, from Q4 2024) on an in-house platform", group="kambi", sharp=False, checked=True, active=True, region="US regulated",
+                           note="own platform but Kambi-supplied odds: same pricing source as BetRivers/betPARX/Bally Bet"),
+    "betonlineag":    dict(operator="betonline", owner="BetOnline group (Panama)", pricing="betonline", group="betonline_group", sharp=False, checked=True, active=True, region="offshore (unlicensed in US states)", note=""),
+    "lowvig":         dict(operator="lowvig", owner="BetOnline group (reported sister site; no registry filing found)", pricing="betonline platform (reported)", group="betonline_group", sharp=True, checked=True, active=True, region="offshore (unlicensed in US states)",
+                           note="grouped with BetOnline conservatively"),
+    "sportsbetting_ag": dict(operator="sportsbetting_ag", owner="BetOnline group (sister site)", pricing="betonline platform", group="betonline_group", sharp=False, checked=True, active=True, region="offshore (unlicensed in US states)", note=""),
+    "bovada":         dict(operator="bovada", owner="unverified", pricing="unverified", group="bovada", sharp=False, checked=False, active=True, region="offshore (unlicensed in US states)", note=""),
+    "mybookieag":     dict(operator="mybookie", owner="unverified", pricing="unverified", group="mybookie", sharp=False, checked=False, active=True, region="offshore (unlicensed in US states)", note=""),
+    "betus":          dict(operator="betus", owner="unverified", pricing="unverified", group="betus", sharp=False, checked=False, active=True, region="offshore (unlicensed in US states)", note=""),
+    "pinnacle":       dict(operator="pinnacle", owner="Pinnacle", pricing="pinnacle (market maker)", group="pinnacle", sharp=True, checked=True, active=True, region="non-US", note=""),
+    "circasports":    dict(operator="circa", owner="Circa Resort & Casino", pricing="circa (market maker)", group="circa", sharp=True, checked=True, active=True, region="US regulated (NV and others)", note=""),
 }
+OPERATORS = {k: (v["operator"], v["group"], v["sharp"], v["checked"]) for k, v in REGISTRY.items()}
 SHARP_OPERATORS = {v[0] for v in OPERATORS.values() if v[2]}
 
 

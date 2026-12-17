@@ -113,3 +113,32 @@ def test_devig_method_selectable(method):
     rows = two_way("draftkings", "moneyline", None, -400, 320)
     c = consensus(df(rows), "moneyline", "home", "away", method=method)
     assert c["fair"] == pytest.approx(mk.devig(-400, 320, method))
+
+
+# ---------------------------------------------------------------- v1.2 ownership / pricing independence
+def test_registry_conservative_groups():
+    g = lambda k: operator_of("the-odds-api", k)["op_group"]
+    assert g("hardrockbet") == g("betrivers") == g("betparx") == g("ballybet") == "kambi"   # Kambi-priced
+    assert g("fanduel") == g("betfair_ex_eu") == "flutter"                                    # same owner
+    assert g("lowvig") == g("betonlineag") == g("sportsbetting_ag")
+    assert g("williamhill_us") == g("caesars")
+    assert operator_of("the-odds-api", "espnbet")["checked"] is False                         # brand ambiguous since 2025-12
+
+
+def test_unchecked_operator_never_counts_as_independent():
+    rows = two_way("DraftKings", "spread", 3.0, -110, -110, source="espn") + two_way("fliff", "spread", 3.0, -105, -115)
+    c = consensus(df(rows), "spread", "home", "away")
+    assert c["n_books"] == 2 and c["n_independent_operators"] == 1
+    assert c["unchecked_operators"] == ["fliff"] and c["n_groups_incl_unchecked"] == 2
+
+
+def test_two_checked_groups_count_twice():
+    rows = two_way("DraftKings", "spread", 3.0, -110, -110, source="espn") + two_way("fanduel", "spread", 3.0, -108, -112)
+    c = consensus(df(rows), "spread", "home", "away")
+    assert c["n_independent_operators"] == 2 and c["unchecked_operators"] == []
+
+
+def test_registry_fields_complete():
+    from edge.odds import REGISTRY
+    for k, v in REGISTRY.items():
+        assert {"operator", "owner", "pricing", "group", "sharp", "checked", "active", "region", "note"} <= set(v), k

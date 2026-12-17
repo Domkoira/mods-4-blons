@@ -94,6 +94,14 @@ def moneyline_posterior(fair, p_model_home, c, p_tie=0.0):
                 home_win=(1 - p_tie) * post, away_win=(1 - p_tie) * (1 - post))
 
 
+def _ownership_checked(snap: pd.DataFrame) -> bool:
+    if "checked" in snap:
+        return bool(snap.checked.iloc[-1])
+    from .odds import REGISTRY
+    op = snap.operator.iloc[-1]
+    return any(v["operator"] == op and v["checked"] for v in REGISTRY.values())
+
+
 def consensus(quotes: pd.DataFrame, market: str, pos_side: str, neg_side: str, method: str = "power"):
     """Consensus line and de-vigged probability for one game-market.
 
@@ -126,7 +134,7 @@ def consensus(quotes: pd.DataFrame, market: str, pos_side: str, neg_side: str, m
             return None
         line = float(lines.mode().iloc[0])
         q = q[q.line == line]
-    fair, sharp, ops, groups = [], [], [], []
+    fair, sharp, ops, groups, checked_groups = [], [], [], [], []
     for op, b in q.groupby("operator"):
         snap = b[b.fetched_utc == b.fetched_utc.max()]
         pos, neg = snap[snap.side == pos_side], snap[snap.side == neg_side]
@@ -135,12 +143,17 @@ def consensus(quotes: pd.DataFrame, market: str, pos_side: str, neg_side: str, m
             fair.append(f)
             ops.append(op)
             groups.append(snap.op_group.iloc[-1])
+            if _ownership_checked(snap):
+                checked_groups.append(snap.op_group.iloc[-1])
             if op in SHARP_OPERATORS:
                 sharp.append(f)
     if not fair:
         return None
     return dict(line=line, fair=float(np.median(sharp if sharp else fair)), devig_method=method,
                 fair_source="sharp" if sharp else "median_operators", n_books=len(fair),
-                n_independent_operators=len(set(groups)),
-                n_verified_operators=len(set(groups)) if any_verified else 0,
+                # only books whose ownership AND pricing source are confirmed count as independent
+                n_independent_operators=len(set(checked_groups)),
+                n_verified_operators=len(set(checked_groups)) if any_verified else 0,
+                n_groups_incl_unchecked=len(set(groups)),
+                unchecked_operators=sorted({o for o, g in zip(ops, groups) if g not in set(checked_groups)}),
                 operators=sorted(set(ops)), groups=sorted(set(groups)), fair_dispersion=float(np.std(fair)) if len(fair) > 1 else None)
